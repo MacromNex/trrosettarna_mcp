@@ -1,0 +1,249 @@
+{
+  "project_name": "trRosettaRNA_v1.1",
+  "description": "RNA 3D structure prediction from multiple sequence alignments using transformer networks and Rosetta energy minimization",
+  "server_name": "trRosettaRNA_v1_1",
+  "tools": [
+    {
+      "name": "verify_rna_setup",
+      "type": "sync",
+      "description": "Environment and setup verification",
+      "runtime": "~1 second",
+      "example_prompt": "Use verify_rna_setup with test_model_loading=true and verbose=true"
+    },
+    {
+      "name": "predict_rna_geometry",
+      "type": "sync",
+      "description": "Basic RNA geometry prediction from MSA",
+      "runtime": "~2-3 seconds",
+      "example_prompt": "Use predict_rna_geometry to process @examples/data/seq.a3m"
+    },
+    {
+      "name": "predict_rna_with_msa",
+      "type": "sync",
+      "description": "MSA-based prediction with secondary structure constraints",
+      "runtime": "~2-3 seconds",
+      "example_prompt": "Run predict_rna_with_msa on @examples/data/seq.a3m using structure @examples/data/seq_fixed.dbn"
+    },
+    {
+      "name": "submit_rna_geometry_prediction",
+      "type": "submit",
+      "description": "Background geometry prediction",
+      "runtime": "Variable",
+      "example_prompt": "Submit rna_geometry_prediction for @examples/data/seq.a3m with job_name='my_job'"
+    },
+    {
+      "name": "submit_rna_msa_prediction",
+      "type": "submit",
+      "description": "Background MSA-based prediction",
+      "runtime": "Variable",
+      "example_prompt": "Submit rna_msa_prediction for @examples/data/seq.a3m with structure @examples/data/seq_fixed.dbn"
+    },
+    {
+      "name": "submit_batch_rna_prediction",
+      "type": "submit",
+      "description": "Batch processing multiple files",
+      "runtime": "Variable",
+      "example_prompt": "Submit batch processing for geometry prediction on these files: @examples/data/seq.a3m"
+    },
+    {
+      "name": "get_job_status",
+      "type": "job_management",
+      "description": "Check job progress",
+      "runtime": "Instant",
+      "example_prompt": "Use get_job_status with job_id='<job_id>'"
+    },
+    {
+      "name": "get_job_result",
+      "type": "job_management",
+      "description": "Get results when completed",
+      "runtime": "Instant",
+      "example_prompt": "Use get_job_result with job_id='<job_id>'"
+    },
+    {
+      "name": "get_job_log",
+      "type": "job_management",
+      "description": "View execution logs",
+      "runtime": "Instant",
+      "example_prompt": "Use get_job_log with job_id='<job_id>' and tail=50"
+    },
+    {
+      "name": "cancel_job",
+      "type": "job_management",
+      "description": "Cancel running job",
+      "runtime": "Instant",
+      "example_prompt": "Use cancel_job with job_id='<job_id>'"
+    },
+    {
+      "name": "list_jobs",
+      "type": "job_management",
+      "description": "List all jobs",
+      "runtime": "Instant",
+      "example_prompt": "Use list_jobs to see all jobs"
+    },
+    {
+      "name": "validate_rna_input_files",
+      "type": "utility",
+      "description": "Validate file formats and content",
+      "runtime": "Instant",
+      "example_prompt": "Use validate_rna_input_files to check @examples/data/seq.a3m"
+    },
+    {
+      "name": "get_example_data_info",
+      "type": "utility",
+      "description": "List available example datasets",
+      "runtime": "Instant",
+      "example_prompt": "Use get_example_data_info to see available test files"
+    }
+  ],
+  "scripts": [
+    {
+      "name": "rna_geometry_prediction.py",
+      "description": "Basic RNA geometry prediction from MSA (without 3D folding)",
+      "example_command": "python scripts/rna_geometry_prediction.py --input examples/data/seq.a3m --output results/geometries.npz"
+    },
+    {
+      "name": "rna_msa_prediction.py",
+      "description": "MSA-based prediction with secondary structure constraints",
+      "example_command": "python scripts/rna_msa_prediction.py --input examples/data/seq.a3m --ss_file examples/data/seq_fixed.dbn --output results/predictions.npz"
+    },
+    {
+      "name": "rna_setup_verification.py",
+      "description": "Environment and setup verification",
+      "example_command": "python scripts/rna_setup_verification.py --test_model_loading --verbose"
+    }
+  ],
+  "demo_data": [
+    {
+      "file": "seq.a3m",
+      "description": "Multiple sequence alignment (49 nucleotides, 19 sequences)",
+      "size_bytes": 1586,
+      "used_by": ["predict_rna_geometry", "predict_rna_with_msa", "rna_geometry_prediction.py", "rna_msa_prediction.py"]
+    },
+    {
+      "file": "seq_fixed.dbn",
+      "description": "Secondary structure in dot-bracket notation",
+      "size_bytes": 105,
+      "used_by": ["predict_rna_with_msa", "rna_msa_prediction.py"]
+    },
+    {
+      "file": "seq.fasta",
+      "description": "RNA sequence in FASTA format",
+      "size_bytes": 57,
+      "used_by": ["Reference sequence"]
+    },
+    {
+      "file": "seq.ct",
+      "description": "Secondary structure in CT format",
+      "size_bytes": "~500",
+      "used_by": ["Alternative structure format"]
+    },
+    {
+      "file": "seq.prob",
+      "description": "SPOT-RNA probability matrix",
+      "size_bytes": "~2KB",
+      "used_by": ["Probabilistic structure constraints"]
+    },
+    {
+      "file": "seq.pdb",
+      "description": "Reference 3D structure",
+      "size_bytes": "~10KB",
+      "used_by": ["Validation and comparison"]
+    },
+    {
+      "file": "seq.npz",
+      "description": "Pre-computed geometries",
+      "size_bytes": "~2.3MB",
+      "used_by": ["Example output format"]
+    }
+  ],
+  "configs": [
+    {
+      "file": "default_config.json",
+      "description": "Default settings for all scripts",
+      "parameters": {
+        "model_dir": "examples/params/model_1",
+        "gpu_id": "-1",
+        "contact_threshold": 0.5,
+        "max_msa_rows": 1000
+      }
+    },
+    {
+      "file": "rna_geometry_prediction_config.json",
+      "description": "Geometry prediction specific settings",
+      "parameters": {
+        "contact_threshold": 0.5,
+        "output_format": "npz"
+      }
+    },
+    {
+      "file": "rna_msa_prediction_config.json",
+      "description": "MSA prediction specific settings",
+      "parameters": {
+        "ss_format": "dot_bracket",
+        "visualize": false
+      }
+    },
+    {
+      "file": "rna_setup_verification_config.json",
+      "description": "Verification test settings",
+      "parameters": {
+        "test_model_loading": false,
+        "verbose": false
+      }
+    }
+  ],
+  "installation": {
+    "environments": {
+      "main": {
+        "path": "./env",
+        "python_version": "3.10+",
+        "purpose": "MCP server",
+        "dependencies": ["fastmcp", "loguru", "click", "pandas", "numpy", "tqdm"]
+      },
+      "legacy": {
+        "path": "./env_py3.8",
+        "python_version": "3.8",
+        "purpose": "trRosettaRNA scripts",
+        "dependencies": ["pytorch=1.11.0", "cudatoolkit=11.3.1", "einops"]
+      }
+    },
+    "package_manager": "mamba (preferred) or conda"
+  },
+  "examples": [
+    {
+      "name": "Basic Geometry Prediction",
+      "script_command": "python scripts/rna_geometry_prediction.py --input examples/data/seq.a3m --output results/geometry.npz",
+      "mcp_prompt": "Use predict_rna_geometry to process @examples/data/seq.a3m",
+      "expected_output": "NPZ file (~2.3MB) with contact maps and distance predictions"
+    },
+    {
+      "name": "MSA with Structure Constraints",
+      "script_command": "python scripts/rna_msa_prediction.py --input examples/data/seq.a3m --ss_file examples/data/seq_fixed.dbn --output results/constrained.npz",
+      "mcp_prompt": "Run predict_rna_with_msa on @examples/data/seq.a3m with structure @examples/data/seq_fixed.dbn",
+      "expected_output": "NPZ file with enhanced contact predictions and structure validation"
+    },
+    {
+      "name": "Setup Verification",
+      "script_command": "python scripts/rna_setup_verification.py --test_model_loading --verbose",
+      "mcp_prompt": "Use verify_rna_setup with test_model_loading=true and verbose=true",
+      "expected_output": "Environment status, model loading results, pass/fail summary"
+    }
+  ],
+  "performance": {
+    "sync_tools": {
+      "verify_rna_setup": "~1 second",
+      "predict_rna_geometry": "~2-3 seconds",
+      "predict_rna_with_msa": "~2-3 seconds"
+    },
+    "memory_usage": "<2GB for test sequences",
+    "output_size": "~2.3MB NPZ files"
+  },
+  "readme_validated": {
+    "file_paths_checked": true,
+    "script_help_tested": true,
+    "demo_data_verified": true,
+    "config_files_verified": true,
+    "model_directory_verified": true,
+    "installation_commands_verified": true
+  }
+}

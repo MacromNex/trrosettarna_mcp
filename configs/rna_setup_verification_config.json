@@ -1,0 +1,65 @@
+{
+  "_description": "Configuration for setup verification script",
+  "_source": "Extracted from examples/test_examples.py",
+
+  "paths": {
+    "data_dir": "examples/data",
+    "model_dir": "examples/params/model_1",
+    "repo_dir": "repo/trRosettaRNA_v1.1"
+  },
+
+  "required_files": {
+    "data": [
+      "seq.fasta",
+      "seq.a3m",
+      "seq.dbn",
+      "seq.ct",
+      "seq.prob"
+    ],
+    "model": [
+      "config/model_1.json",
+      "models/model_1.pth.tar"
+    ]
+  },
+
+  "tests": {
+    "environment_setup": {
+      "enabled": true,
+      "check_python_version": true,
+      "expected_python": "3.8",
+      "check_cuda": true
+    },
+    "imports": {
+      "enabled": true,
+      "check_pytorch": true,
+      "check_local_library": true,
+      "check_repo_imports": true,
+      "check_einops": true
+    },
+    "data_files": {
+      "enabled": true,
+      "check_existence": true
+    },
+    "model_files": {
+      "enabled": true,
+      "check_existence": true
+    },
+    "basic_functionality": {
+      "enabled": true,
+      "test_msa_parsing": true,
+      "test_ss_parsing": true,
+      "msa_limit": 10
+    },
+    "model_loading": {
+      "enabled": false,
+      "device": "cpu",
+      "load_weights": true
+    }
+  },
+
+  "output": {
+    "verbose": false,
+    "show_summary": true,
+    "exit_on_failure": true
+  }
+}

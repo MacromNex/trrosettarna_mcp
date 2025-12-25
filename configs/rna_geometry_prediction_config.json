@@ -1,0 +1,44 @@
+{
+  "_description": "Configuration for basic RNA geometry prediction",
+  "_source": "Extracted from examples/use_case_1_basic_rna_prediction_no_pyrosetta.py",
+
+  "model": {
+    "dir": "examples/params/model_1",
+    "config_file": "config/model_1.json",
+    "weights_file": "models/model_1.pth.tar"
+  },
+
+  "processing": {
+    "max_msa_rows": 1000,
+    "cpu_cores": 2,
+    "gpu_id": "-1",
+    "msa_limit": 20000
+  },
+
+  "secondary_structure": {
+    "format": "dot_bracket",
+    "supported_formats": ["dot_bracket", "ct", "spot_prob"],
+    "optional": true,
+    "create_dummy_if_missing": true
+  },
+
+  "prediction": {
+    "contact_threshold": 0.5,
+    "remove_query_gaps": true,
+    "geometry_only": true,
+    "skip_folding": true
+  },
+
+  "output": {
+    "format": "npz",
+    "compression": true,
+    "include_metadata": true,
+    "note": "Output contains predicted geometries for 3D folding (PyRosetta step skipped)"
+  },
+
+  "device": {
+    "auto_detect": true,
+    "prefer_gpu": false,
+    "fallback_to_cpu": true
+  }
+}

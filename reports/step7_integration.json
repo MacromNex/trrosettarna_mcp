@@ -1,0 +1,34 @@
+{
+  "test_date": "2025-12-25T01:52:56.234009",
+  "server_name": "trRosettaRNA_v1_1",
+  "server_path": "src/server.py",
+  "tests": {
+    "server_startup": {
+      "status": "passed",
+      "output": "OK\n",
+      "error": ""
+    },
+    "claude_integration": {
+      "status": "passed",
+      "output": "Checking MCP server health...\n\nlinearfold_mcp: python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/linearfold_mcp/src/linearfold_mcp.py - \u2717 Failed to connect\nevo2: /home/xux/miniforge3/envs/nucleic-mcp/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/evo2_mcp/src/server.py - \u2713 Connected\nDNABERT: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/dnabert_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/dnabert_mcp/src/server.py - \u2713 Connected\nDNABERT_2: /home/xux/miniforge3/envs/nucleic-mcp/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/dnabert2_mcp/src/server.py - \u2713 Connected\nnucleotide-transformer: /home/xux/miniforge3/envs/nucleic-mcp/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/nucleotide_transformer_mcp/src/server.py - \u2713 Connected\nRNA-FM: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnafm_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnafm_mcp/src/server.py - \u2713 Connected\nRiNALMo: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rinalmo_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rinalmo_mcp/src/server.py - \u2713 Connected\nLinearDesign: /home/xux/miniforge3/envs/nucleic-mcp/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/lineardesign_mcp/src/server.py - \u2713 Connected\nViennaRNA: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/viennarna_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/viennarna_mcp/src/server.py - \u2713 Connected\nRhoFold: /home/xux/miniforge3/envs/nucleic-mcp/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rhofold_mcp/src/server.py - \u2713 Connected\nDRfold2: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/drfold2_mcp/env/bin/python3.11 /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/drfold2_mcp/src/server.py - \u2713 Connected\nSHAPEwarp: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/shapewarp_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/shapewarp_mcp/src/server.py - \u2713 Connected\nrnamotif: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rnamotif_mcp/src/server.py - \u2713 Connected\nFOREST2020: /home/xux/miniforge3/envs/nucleic-mcp/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/forest_mcp/src/server.py - \u2713 Connected\nRhoDesign: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rhodesign_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/rhodesign_mcp/src/server.py - \u2713 Connected\ngeometric-rna-design: python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/grnade_mcp/src/server.py - \u2713 Connected\nGTEx-MCP-Server: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/gtex_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/gtex_mcp/src/server.py - \u2713 Connected\nEnsembl-MCP-Server: /home/xux/miniforge3/envs/nucleic-mcp/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/ensembl_mcp/src/server.py - \u2713 Connected\ntrRosettaRNA_v1_1: /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/trrosettarna_mcp/env/bin/python /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/trrosettarna_mcp/src/server.py - \u2713 Connected\n",
+      "error": ""
+    },
+    "example_data": {
+      "status": "passed",
+      "found_files": [
+        "seq.a3m",
+        "seq_fixed.dbn",
+        "seq.fasta"
+      ],
+      "missing_files": [],
+      "total_files": 11
+    }
+  },
+  "issues": [],
+  "summary": {
+    "total_tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "pass_rate": "100.0%"
+  }
+}

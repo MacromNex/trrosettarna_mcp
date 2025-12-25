@@ -1,0 +1,23 @@
+# Ignore test output files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.pytest_cache/
+
+# Ignore temporary files
+*.tmp
+*.log
+
+# Ignore IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Results directory content (but keep directory structure)
+results/*.npz
+results/*.png
+results/*.csv

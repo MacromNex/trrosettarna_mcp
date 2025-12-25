@@ -1,0 +1,39 @@
+{
+  "_description": "Configuration for MSA-based RNA structure prediction",
+  "_source": "Extracted from examples/use_case_2_msa_with_custom_ss.py",
+
+  "model": {
+    "dir": "examples/params/model_1",
+    "config_file": "config/model_1.json",
+    "weights_file": "models/model_1.pth.tar"
+  },
+
+  "processing": {
+    "max_msa_rows": 1000,
+    "cpu_cores": 2,
+    "gpu_id": "-1",
+    "msa_limit": 20000
+  },
+
+  "secondary_structure": {
+    "format": "dot_bracket",
+    "supported_formats": ["dot_bracket", "ct", "spot_prob"]
+  },
+
+  "prediction": {
+    "contact_threshold": 0.5,
+    "remove_query_gaps": true
+  },
+
+  "output": {
+    "format": "npz",
+    "compression": true,
+    "include_metadata": true
+  },
+
+  "device": {
+    "auto_detect": true,
+    "prefer_gpu": false,
+    "fallback_to_cpu": true
+  }
+}
