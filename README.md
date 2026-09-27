@@ -57,28 +57,29 @@ trRosettaRNA v1.1 MCP provides RNA structure prediction capabilities through bot
 - Python 3.8 (for trRosettaRNA scripts)
 - CUDA 11.3+ (optional, for GPU acceleration)
 
-### Create Environment
-Follow the environment setup from `reports/step3_environment.md`. The setup requires dual environments:
+### Quick Setup
+
+The easiest way to set up the environment is using the provided setup script:
 
 ```bash
-# Navigate to the MCP directory
-cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/trrosettarna_mcp
+cd trrosettarna_mcp
+bash quick_setup.sh
+```
 
+This will automatically create both environments and install all dependencies.
+
+### Manual Installation (Alternative)
+
+If you prefer manual installation (dual environment setup required):
+
+```bash
 # Create main MCP environment (Python 3.10)
 mamba create -p ./env python=3.10 pip -y
-# or: conda create -p ./env python=3.10 pip -y
-
-# Activate and install MCP dependencies
 mamba activate ./env
-# or: conda activate ./env
-
 pip install fastmcp loguru click pandas numpy tqdm
 
 # Create legacy environment for trRosettaRNA (Python 3.8)
 mamba env create -f repo/trRosettaRNA_v1.1/linux.yml -p ./env_py3.8
-# or: conda env create -f repo/trRosettaRNA_v1.1/linux.yml -p ./env_py3.8
-
-# Install additional dependencies in legacy environment
 mamba run -p ./env_py3.8 pip install einops
 ```
 
