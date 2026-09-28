@@ -389,7 +389,11 @@ def main():
         config = cli_config
 
     # Run verification
-    result = run_rna_setup_verification(config=config)
+    result = run_rna_setup_verification(
+        config=config,
+        test_model_loading=args.test_model_loading,
+        verbose=args.verbose,
+    )
 
     # Return appropriate exit code
     return 0 if result['summary']['success'] else 1
