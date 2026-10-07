@@ -149,7 +149,7 @@ python scripts/rna_setup_verification.py \
 
 ```bash
 # Install MCP server for Claude Code
-fastmcp install src/server.py --name trRosettaRNA_v1_1
+fastmcp install claude-code src/server.py --name trRosettaRNA_v1_1
 ```
 
 ### Option 2: Manual Installation for Claude Code
@@ -532,17 +532,14 @@ python tests/test_integration.py
 
 ```bash
 # Run MCP server in development mode
-mamba run -p ./env fastmcp dev src/server.py
+mamba run -p ./env fastmcp dev inspector src/server.py
 ```
 
 ### Testing with MCP Inspector
 
 ```bash
-# Install MCP inspector (if not already installed)
-npm install -g @anthropic/mcp-inspector
-
-# Test server
-npx @anthropic/mcp-inspector src/server.py
+# Launch the MCP Inspector (bundled with FastMCP 4.x)
+mamba run -p ./env fastmcp dev inspector src/server.py
 ```
 
 ---
