@@ -32,7 +32,7 @@ trRosettaRNA v1.1 MCP provides RNA structure prediction capabilities through bot
 ./
 ├── README.md               # This file
 ├── env/                    # Main conda environment (Python 3.10, MCP server)
-├── env_py3.8/             # Legacy environment (Python 3.8, PyTorch 1.11.0)
+├── env_py3.8/             # Legacy environment (Python 3.8, PyTorch 1.13.1 CPU)
 ├── src/
 │   └── server.py           # MCP server with 13 tools
 ├── scripts/
@@ -452,7 +452,7 @@ pip install fastmcp loguru
 # Verify legacy environment
 mamba activate ./env_py3.8
 python -c "import torch; print(torch.__version__)"
-# Should print: 1.11.0+cu113
+# Should print: 1.13.1 (CPU build)
 ```
 
 ### MCP Issues
