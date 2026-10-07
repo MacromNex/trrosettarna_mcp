@@ -1,114 +1,79 @@
 #!/usr/bin/env python3
-"""Integration test for trRosettaRNA MCP server."""
+"""Integration tests for the trRosettaRNA scripts.
 
+Requires the legacy environment (env_py3.8: torch + numpy). Each ``test_*``
+function asserts its condition so pytest can actually fail (BUG-Q).
+"""
 import sys
 import tempfile
 from pathlib import Path
 
-# Add scripts to path for direct testing
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+EXAMPLE = ROOT / "examples" / "data"
+
 
 def test_verify_setup():
-    """Test the verification script directly."""
-    try:
-        from rna_setup_verification import run_rna_setup_verification
+    """The verification entry point returns a summary."""
+    from rna_setup_verification import run_rna_setup_verification
 
-        result = run_rna_setup_verification(config={"verbose": False})
+    result = run_rna_setup_verification(config={"verbose": False})
+    assert result and "summary" in result, "no summary returned"
 
-        if result and "summary" in result:
-            print(f"✅ Setup verification: PASS ({result['summary']})")
-            return True
-        else:
-            print("❌ Setup verification: FAIL (no summary returned)")
-            return False
-
-    except Exception as e:
-        print(f"❌ Setup verification: FAIL ({e})")
-        return False
 
 def test_geometry_prediction():
-    """Test geometry prediction with example data."""
-    try:
-        from rna_geometry_prediction import run_rna_geometry_prediction
+    """Geometry prediction runs on the example MSA and returns predictions."""
+    from rna_geometry_prediction import run_rna_geometry_prediction
 
-        input_file = str(Path(__file__).parent.parent / "examples/data/seq.a3m")
+    input_file = str(EXAMPLE / "seq.a3m")
+    assert Path(input_file).exists(), "example data missing"
 
-        if not Path(input_file).exists():
-            print("❌ Geometry prediction: SKIP (no example data)")
-            return True
+    with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as tmp:
+        result = run_rna_geometry_prediction(input_file=input_file, output_file=tmp.name)
+    assert result and "predictions" in result, "no predictions returned"
 
-        with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as tmp:
-            result = run_rna_geometry_prediction(
-                input_file=input_file,
-                output_file=tmp.name
-            )
-
-            if result and "predictions" in result:
-                print("✅ Geometry prediction: PASS")
-                return True
-            else:
-                print("❌ Geometry prediction: FAIL (no predictions returned)")
-                return False
-
-    except Exception as e:
-        print(f"❌ Geometry prediction: FAIL ({e})")
-        return False
 
 def test_msa_prediction():
-    """Test MSA prediction with example data."""
-    try:
-        from rna_msa_prediction import run_rna_msa_prediction
+    """MSA prediction with the example DBN returns predictions."""
+    from rna_msa_prediction import run_rna_msa_prediction
 
-        input_file = str(Path(__file__).parent.parent / "examples/data/seq.a3m")
-        ss_file = str(Path(__file__).parent.parent / "examples/data/seq_fixed.dbn")
+    input_file = str(EXAMPLE / "seq.a3m")
+    ss_file = str(EXAMPLE / "seq_fixed.dbn")
+    assert Path(input_file).exists() and Path(ss_file).exists(), "example data missing"
 
-        if not Path(input_file).exists() or not Path(ss_file).exists():
-            print("❌ MSA prediction: SKIP (no example data)")
-            return True
+    with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as tmp:
+        result = run_rna_msa_prediction(
+            input_file=input_file, ss_file=ss_file, output_file=tmp.name
+        )
+    assert result and "predictions" in result, "no predictions returned"
 
-        with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as tmp:
-            result = run_rna_msa_prediction(
-                input_file=input_file,
-                ss_file=ss_file,
-                output_file=tmp.name
-            )
-
-            if result and "predictions" in result:
-                print("✅ MSA prediction: PASS")
-                return True
-            else:
-                print("❌ MSA prediction: FAIL (no predictions returned)")
-                return False
-
-    except Exception as e:
-        print(f"❌ MSA prediction: FAIL ({e})")
-        return False
 
 def main():
-    """Run integration tests."""
-    print("🧪 Running trRosettaRNA Integration Tests")
+    """Run integration tests as a standalone script."""
+    print("Running trRosettaRNA Integration Tests")
     print("=" * 50)
 
-    tests = [
-        test_verify_setup,
-        test_geometry_prediction,
-        test_msa_prediction
-    ]
-
+    checks = [test_verify_setup, test_geometry_prediction, test_msa_prediction]
     passed = 0
-    for test in tests:
-        if test():
+    for check in checks:
+        try:
+            check()
+            print(f"PASS: {check.__name__}")
             passed += 1
+        except AssertionError as e:
+            print(f"FAIL: {check.__name__} ({e})")
+        except Exception as e:  # noqa: BLE001 - report, don't crash the runner
+            print(f"FAIL: {check.__name__} ({type(e).__name__}: {e})")
 
     print("=" * 50)
-    print(f"📊 Results: {passed}/{len(tests)} integration tests passed")
-
-    if passed == len(tests):
-        print("🎉 All integration tests passed!")
+    print(f"Results: {passed}/{len(checks)} integration tests passed")
+    if passed == len(checks):
+        print("All integration tests passed!")
         return 0
-    else:
-        print("❌ Some tests failed.")
-        return 1
+    print("Some tests failed.")
+    return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
