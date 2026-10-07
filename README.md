@@ -303,6 +303,15 @@ These tools return a job_id for tracking (> 10 minutes):
 
 ---
 
+### Known Limitations
+
+- The main MCP environment (`./env`) does **not** ship PyTorch, so the three
+  synchronous tools (`verify_rna_setup`, `predict_rna_geometry`,
+  `predict_rna_with_msa`) return
+  `{"status": "error", "error": "No module named 'torch'"}`.
+  Use the background `submit_*` tools (they run in `./env_py3.8`) or run the
+  scripts directly with `./env_py3.8/bin/python`.
+
 ## Examples
 
 ### Example 1: Basic RNA Geometry Prediction
