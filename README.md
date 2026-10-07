@@ -323,7 +323,7 @@ Use predict_rna_geometry to process @examples/data/seq.a3m and save results to r
 
 **Expected Output:**
 - NPZ file (~2.3MB) containing contact maps and distance predictions
-- Metadata with input file info and processing statistics
+- Console summary with contact statistics (the NPZ holds `distance` and `contact`)
 
 ### Example 2: MSA-based Prediction with Structure Constraints
 
@@ -344,7 +344,7 @@ Run predict_rna_with_msa on @examples/data/seq.a3m with structure @examples/data
 
 **Expected Output:**
 - NPZ file with enhanced contact predictions
-- Secondary structure validation and processing metadata
+- Console summary with contact statistics for the constrained prediction
 
 ### Example 3: Batch Processing
 
