@@ -7,6 +7,24 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+CONNECTED_MARKS = ("✓", "✔")  # ✓ / ✔ check marks
+
+
+def server_is_connected(output: str, name: str = "trRosettaRNA_v1_1") -> bool:
+    """True if `name` appears on a line reporting a successful connect.
+
+    Accepts both U+2713 and U+2714 check marks and treats an explicit
+    "Failed to connect" (or a cross mark) as a failure.
+    """
+    for line in output.splitlines():
+        if name not in line:
+            continue
+        if "Failed to connect" in line or "✗" in line or "✘" in line:
+            return False
+        return any(mark in line for mark in CONNECTED_MARKS)
+    return False
+
+
 class MCPTestRunner:
     def __init__(self, server_path: str):
         self.server_path = Path(server_path)
@@ -49,7 +67,7 @@ class MCPTestRunner:
                 capture_output=True, text=True, timeout=30
             )
             output = result.stdout
-            success = "trRosettaRNA_v1_1" in output and "✓ Connected" in output
+            success = server_is_connected(output, "trRosettaRNA_v1_1")
             self.results["tests"]["claude_integration"] = {
                 "status": "passed" if success else "failed",
                 "output": output,
@@ -105,14 +123,13 @@ class MCPTestRunner:
         }
         return json.dumps(self.results, indent=2)
 
-if __name__ == "__main__":
+def main() -> int:
     runner = MCPTestRunner("src/server.py")
 
-    # Run all tests
     tests = [
         runner.test_server_startup,
         runner.test_claude_integration,
-        runner.test_example_data_validation
+        runner.test_example_data_validation,
     ]
 
     for test in tests:
@@ -121,19 +138,24 @@ if __name__ == "__main__":
         except Exception as e:
             print(f"Test failed with exception: {e}")
 
-    # Generate and save report
     report = runner.generate_report()
-
-    # Save to file
     report_file = Path("reports/step7_integration.json")
     report_file.parent.mkdir(exist_ok=True)
     report_file.write_text(report)
 
-    # Print summary
-    print(f"\nTest Summary:")
-    print(f"Total tests: {runner.results['summary']['total_tests']}")
-    print(f"Passed: {runner.results['summary']['passed']}")
-    print(f"Failed: {runner.results['summary']['failed']}")
-    print(f"Pass rate: {runner.results['summary']['pass_rate']}")
-
+    summary = runner.results["summary"]
+    failed = summary["failed"]
+    overall = "PASS" if failed == 0 else "FAIL"
+    print(f"\nTest Summary (overall: {overall}):")
+    print(f"Total tests: {summary['total_tests']}")
+    print(f"Passed: {summary['passed']}")
+    print(f"Failed: {failed}")
+    print(f"Pass rate: {summary['pass_rate']}")
     print(f"\nFull report saved to: {report_file}")
+
+    # Exit code is a machine contract: any failure -> non-zero.
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
