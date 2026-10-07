@@ -85,6 +85,17 @@ mamba run -p ./env_py3.8 pip install einops
 
 ---
 
+## External Dependencies (not tracked in this repository)
+
+The trRosettaRNA source tree and model weights are intentionally **not**
+tracked here (they are gitignored and excluded from the private mirror):
+
+- `repo/trRosettaRNA_v1.1/` — upstream source; required for `network.*` imports
+- `examples/params/model_1/` — model weights (`model_1.pth.tar`, ~40 MB)
+
+After a fresh clone, provide those paths before running the scripts. Locally
+they are wired up with `examples/params -> ../repo/trRosettaRNA_v1.1/params`.
+
 ## Local Usage (Scripts)
 
 You can use the scripts directly without MCP for local processing.
