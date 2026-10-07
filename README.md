@@ -34,7 +34,7 @@ trRosettaRNA v1.1 MCP provides RNA structure prediction capabilities through bot
 ├── env/                    # Main conda environment (Python 3.10, MCP server)
 ├── env_py3.8/             # Legacy environment (Python 3.8, PyTorch 1.11.0)
 ├── src/
-│   └── server.py           # MCP server with 12 tools
+│   └── server.py           # MCP server with 13 tools
 ├── scripts/
 │   ├── rna_geometry_prediction.py      # Basic RNA geometry prediction
 │   ├── rna_msa_prediction.py          # MSA-based prediction with constraints
