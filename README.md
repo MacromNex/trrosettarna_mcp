@@ -170,8 +170,8 @@ Add to `~/.claude/settings.json`:
 {
   "mcpServers": {
     "trRosettaRNA_v1_1": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/trrosettarna_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/trrosettarna_mcp/src/server.py"]
+      "command": "/path/to/trrosettarna_mcp/env/bin/python",
+      "args": ["/path/to/trrosettarna_mcp/src/server.py"]
     }
   }
 }
@@ -242,8 +242,8 @@ Add to `~/.gemini/settings.json`:
 {
   "mcpServers": {
     "trRosettaRNA_v1_1": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/trrosettarna_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/trrosettarna_mcp/src/server.py"]
+      "command": "/path/to/trrosettarna_mcp/env/bin/python",
+      "args": ["/path/to/trrosettarna_mcp/src/server.py"]
     }
   }
 }
