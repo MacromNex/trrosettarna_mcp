@@ -539,6 +539,7 @@ print('MSA shape:', msa.shape)
 
 ```bash
 # Activate main environment for MCP tests
+# (pytest is installed by quick_setup.sh; otherwise: pip install pytest)
 mamba activate ./env
 pytest tests/ -v
 
