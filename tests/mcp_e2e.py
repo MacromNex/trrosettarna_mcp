@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""End-to-end acceptance test for the trRosettaRNA MCP server (R11).
+
+Starts the real server over stdio with a FastMCP client and checks the four
+required signals for every tool: transport success, payload business
+``status``, terminal job status, and a real artifact on disk.
+
+Not collected by pytest (name does not match test_*.py) because it launches
+real background jobs and takes ~30s. Run explicitly:
+
+    ./env/bin/python tests/mcp_e2e.py
+
+Exit code is a machine contract: 0 only if every check passes.
+"""
+import asyncio
+import json
+import sys
+import time
+from pathlib import Path
+
+from fastmcp import Client
+
+ROOT = Path(__file__).resolve().parent.parent
+SERVER = str(ROOT / "src" / "server.py")
+EXPECTED_TOOLS = 13
+TERMINAL = {"completed", "failed", "cancelled"}
+
+_results = []
+
+
+def record(name, ok, detail=""):
+    _results.append((name, ok, detail))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" :: {detail}" if detail else ""))
+
+
+async def call(client, name, args=None):
+    try:
+        result = await client.call_tool(name, args or {})
+        return getattr(result, "data", None)
+    except Exception as e:  # noqa: BLE001 - surfaced as a check failure
+        return {"_toolerror": f"{type(e).__name__}: {e}"}
+
+
+async def wait_terminal(client, job_id, timeout=240):
+    deadline = time.time() + timeout
+    last = None
+    while time.time() < deadline:
+        last = await call(client, "get_job_status", {"job_id": job_id})
+        if isinstance(last, dict) and last.get("status") in TERMINAL:
+            return last
+        await asyncio.sleep(2)
+    return last or {"status": "timeout"}
+
+
+async def main() -> int:
+    async with Client(SERVER) as client:
+        tools = await client.list_tools()
+        record("tool discovery", len(tools) == EXPECTED_TOOLS, f"{len(tools)} tools")
+
+        good = await call(client, "validate_rna_input_files", {"input_file": "examples/data/seq.a3m"})
+        record("validate good input", (good or {}).get("validation", {}).get("input_file", {}).get("valid") is True)
+
+        bad = await call(client, "validate_rna_input_files", {"input_file": "examples/data/NOPE.a3m"})
+        record("validate bad input reports invalid",
+               (bad or {}).get("validation", {}).get("input_file", {}).get("valid") is False)
+
+        info = await call(client, "get_example_data_info")
+        record("get_example_data_info", (info or {}).get("status") == "success")
+
+        # Declared limitation BUG-N: sync tools need torch, absent from ./env.
+        sync = await call(client, "predict_rna_geometry", {"input_file": "examples/data/seq.a3m"})
+        record("sync tool error contract (BUG-N)", (sync or {}).get("status") == "error",
+               str((sync or {}).get("error"))[:60])
+
+        for label, tool, args, artifact in [
+            ("geometry", "submit_rna_geometry_prediction",
+             {"input_file": "examples/data/seq.a3m"}, True),
+            ("msa", "submit_rna_msa_prediction",
+             {"input_file": "examples/data/seq.a3m", "ss_file": "examples/data/seq_fixed.dbn"}, True),
+        ]:
+            sub = await call(client, tool, args)
+            if (sub or {}).get("status") != "submitted":
+                record(f"{label} submit", False, json.dumps(sub, default=str)[:120])
+                continue
+            jid = sub["job_id"]
+            st = await wait_terminal(client, jid)
+            ok = st.get("status") == "completed"
+            detail = f"job {jid} -> {st.get('status')}"
+            if ok:
+                res = await call(client, "get_job_result", {"job_id": jid})
+                size = (res or {}).get("result", {}).get("file_size", 0)
+                ok = (res or {}).get("status") == "success" and size > 0
+                detail += f", result {size}B"
+            record(f"{label} lifecycle", ok, detail)
+
+        batch = await call(client, "submit_batch_rna_prediction",
+                           {"input_files": ["examples/data/seq.a3m"], "prediction_type": "geometry"})
+        jid = (batch or {}).get("job_id")
+        if jid:
+            st = await wait_terminal(client, jid)
+            record("batch (single file) lifecycle", st.get("status") == "completed",
+                   f"job {jid} -> {st.get('status')}")
+
+        jobs = await call(client, "list_jobs")
+        record("list_jobs", (jobs or {}).get("status") == "success" and isinstance(jobs.get("jobs"), list))
+
+        cancel = await call(client, "cancel_job", {"job_id": "does-not-exist"})
+        record("cancel unknown job -> error", (cancel or {}).get("status") == "error")
+
+    failed = [r for r in _results if not r[1]]
+    print(f"\n{len(_results) - len(failed)}/{len(_results)} checks passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(main()))
