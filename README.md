@@ -352,8 +352,9 @@ Run predict_rna_with_msa on @examples/data/seq.a3m with structure @examples/data
 
 **Using Script:**
 ```bash
+mkdir -p results/batch
 for f in examples/data/*.a3m; do
-  python scripts/rna_geometry_prediction.py --input "$f" --output results/batch/
+  python scripts/rna_geometry_prediction.py --input "$f" --output "results/batch/$(basename "$f" .a3m).npz"
 done
 ```
 
