@@ -470,10 +470,7 @@ claude mcp add trRosettaRNA_v1_1 -- $(pwd)/env/bin/python $(pwd)/src/server.py
 **Problem:** Tools not working
 ```bash
 # Test server directly
-./env/bin/python -c "
-from src.server import mcp
-print(list(mcp.list_tools().keys()))
-"
+./env/bin/fastmcp list src/server.py
 ```
 
 ### Job Issues
