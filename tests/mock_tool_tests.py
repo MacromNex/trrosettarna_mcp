@@ -151,16 +151,17 @@ if __name__ == "__main__":
     ]
 
     results = {}
+    passed = 0
     for test in tests:
         try:
             results[test.__name__] = test()
+            passed += 1
             print()
         except Exception as e:
             print(f"✗ {test.__name__} failed: {e}")
             results[test.__name__] = {"error": str(e)}
 
     print("=== Test Summary ===")
-    passed = sum(1 for r in results.values() if not isinstance(r, dict) or "error" not in r)
     total = len(tests)
     print(f"Passed: {passed}/{total}")
 
