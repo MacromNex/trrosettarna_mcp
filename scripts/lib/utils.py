@@ -72,27 +72,36 @@ def ss2mat(ss_seq: str) -> np.ndarray:
     stack3 = []
     stack_alpha = {alpha: [] for alpha in string.ascii_lowercase}
 
+    def _close(stack, open_ch, close_ch):
+        # Extract the matching opening position; raise a clear error when the
+        # secondary structure contains an unmatched closing bracket.
+        if not stack:
+            raise ValueError(
+                f"Unmatched closing '{close_ch}' in dot-bracket notation"
+            )
+        return stack.pop()
+
     for i, s in enumerate(ss_seq):
         if s == '(':
             stack.append(i)
         elif s == ')':
-            ss_mat[i, stack.pop()] = 1
+            ss_mat[i, _close(stack, '(', ')')] = 1
         elif s == '[':
             stack1.append(i)
         elif s == ']':
-            ss_mat[i, stack1.pop()] = 1
+            ss_mat[i, _close(stack1, '[', ']')] = 1
         elif s == '{':
             stack2.append(i)
         elif s == '}':
-            ss_mat[i, stack2.pop()] = 1
+            ss_mat[i, _close(stack2, '{', '}')] = 1
         elif s == '<':
             stack3.append(i)
         elif s == '>':
-            ss_mat[i, stack3.pop()] = 1
+            ss_mat[i, _close(stack3, '<', '>')] = 1
         elif s.isalpha() and s.isupper():
             stack_alpha[s.lower()].append(i)
         elif s.isalpha() and s.islower():
-            ss_mat[i, stack_alpha[s].pop()] = 1
+            ss_mat[i, _close(stack_alpha[s], s.upper(), s)] = 1
         elif s in ['.', ',', '_', ':', '-']:
             continue
         else:
@@ -150,17 +159,40 @@ def parse_secondary_structure(ss_file: Union[str, Path], ss_format: str = 'dot_b
         Contact matrix as numpy array
     """
     if ss_format == 'dot_bracket':
-        # Read dot-bracket notation
+        # Read dot-bracket notation. A DBN file may carry a FASTA-style header
+        # (">query"), a comment (";"), or a bare sequence line before the
+        # structure line; those must not be mistaken for the structure itself
+        # (a leading ">" would otherwise be parsed as a closing "<...>" bracket).
         with open(ss_file, 'r') as f:
             lines = f.read().strip().split('\n')
-            # Find the structure line (usually the last line or after sequence)
-            structure_line = None
-            for line in lines:
-                if line.startswith(('(', ')', '.', '<', '>', '[')):
-                    structure_line = line.strip()
+
+        structure_chars = set('()[]{}<>.,:_-')
+
+        def _is_structure_line(line: str) -> bool:
+            if not line or line[0] in '>;':
+                return False
+            if any(ch.isspace() for ch in line):
+                return False
+            # A pure alphabetic line is a nucleotide sequence, not a structure.
+            if line.isalpha():
+                return False
+            return all(ch in structure_chars or ch.isalpha() for ch in line)
+
+        structure_line = None
+        for line in lines:
+            candidate = line.strip()
+            if _is_structure_line(candidate):
+                structure_line = candidate
+                break
+        if not structure_line:
+            # Fallback: last non-empty, non-header line.
+            for line in reversed(lines):
+                candidate = line.strip()
+                if candidate and candidate[0] not in '>;':
+                    structure_line = candidate
                     break
-            if not structure_line:
-                structure_line = lines[-1].strip()
+        if not structure_line:
+            raise ValueError(f"No secondary structure line found in {ss_file}")
 
         ss_matrix = ss2mat(structure_line)
 
