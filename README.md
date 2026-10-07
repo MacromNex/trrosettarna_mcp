@@ -508,8 +508,9 @@ mamba run -p ./env_py3.8 python scripts/rna_setup_verification.py --test_model_l
 ```bash
 # Validate input files
 python -c "
-from scripts.lib.utils import validate_a3m_file
-print(validate_a3m_file('examples/data/seq.a3m'))
+from scripts.lib.utils import parse_a3m
+msa = parse_a3m('examples/data/seq.a3m')
+print('MSA shape:', msa.shape)
 "
 ```
 
