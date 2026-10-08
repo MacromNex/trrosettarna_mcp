@@ -39,7 +39,9 @@ python scripts/rna_setup_verification.py --test_model_loading
 
 # With custom config
 python scripts/rna_msa_prediction.py \
-    --input FILE --output FILE \
+    --input examples/data/seq.a3m \
+    --ss_file examples/data/seq_fixed.dbn \
+    --output results/predictions.npz \
     --config configs/rna_msa_prediction_config.json
 ```
 
