@@ -29,7 +29,7 @@ The trRosettaRNA MCP server integration has been successfully tested and validat
 ### 4. Documentation & Testing
 - ✅ **Integration report**: `reports/step7_integration.md`
 - ✅ **Test prompts**: `tests/test_prompts.md` (36 comprehensive test cases)
-- ✅ **Mock tests**: `tests/mock_tool_tests.py` (automated validation)
+- ✅ **Mock tests**: `tests/test_mock_tools.py` (automated validation)
 - ✅ **README updates**: Installation and usage instructions
 
 ## 🛠️ Tools Available
@@ -117,7 +117,7 @@ The MCP server is **production-ready** with the following capabilities:
 1. **`reports/step7_integration.md`** - Comprehensive test results
 2. **`tests/test_prompts.md`** - 36 test prompts for validation
 3. **`tests/run_integration_tests.py`** - Automated test suite
-4. **`tests/mock_tool_tests.py`** - Mock functionality tests
+4. **`tests/test_mock_tools.py`** - Mock functionality tests
 5. **Updated `README.md`** - Installation and usage instructions
 
 ## 🏁 Final Status
