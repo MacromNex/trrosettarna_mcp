@@ -64,14 +64,29 @@ async def main() -> int:
         record("validate bad input reports invalid",
                (bad or {}).get("validation", {}).get("input_file", {}).get("valid") is False)
 
+        good2 = await call(client, "validate_rna_input_files",
+                           {"input_file": "examples/data/seq.a3m",
+                            "ss_file": "examples/data/seq_fixed.dbn"})
+        v = (good2 or {}).get("validation", {})
+        record("validate with ss_file", v.get("input_file", {}).get("valid") is True
+               and v.get("ss_file", {}).get("valid") is True)
+
         info = await call(client, "get_example_data_info")
         record("get_example_data_info", (info or {}).get("status") == "success")
 
         # Declared limitation BUG-N: sync tools need torch, absent from ./env.
         sync = await call(client, "predict_rna_geometry", {"input_file": "examples/data/seq.a3m"})
-        record("sync tool error contract (BUG-N)", (sync or {}).get("status") == "error",
+        record("sync predict_rna_geometry error contract (BUG-N)", (sync or {}).get("status") == "error",
                str((sync or {}).get("error"))[:60])
+        sync2 = await call(client, "predict_rna_with_msa",
+                           {"input_file": "examples/data/seq.a3m", "ss_file": "examples/data/seq_fixed.dbn"})
+        record("sync predict_rna_with_msa error contract (BUG-N)", (sync2 or {}).get("status") == "error",
+               str((sync2 or {}).get("error"))[:60])
+        sync3 = await call(client, "verify_rna_setup", {"test_model_loading": False})
+        record("sync verify_rna_setup error contract (BUG-N)", (sync3 or {}).get("status") == "error",
+               str((sync3 or {}).get("error"))[:60])
 
+        geometry_job = None
         for label, tool, args, artifact in [
             ("geometry", "submit_rna_geometry_prediction",
              {"input_file": "examples/data/seq.a3m"}, True),
@@ -83,6 +98,8 @@ async def main() -> int:
                 record(f"{label} submit", False, json.dumps(sub, default=str)[:120])
                 continue
             jid = sub["job_id"]
+            if label == "geometry":
+                geometry_job = jid
             st = await wait_terminal(client, jid)
             ok = st.get("status") == "completed"
             detail = f"job {jid} -> {st.get('status')}"
@@ -104,8 +121,37 @@ async def main() -> int:
         jobs = await call(client, "list_jobs")
         record("list_jobs", (jobs or {}).get("status") == "success" and isinstance(jobs.get("jobs"), list))
 
+        if geometry_job:
+            log6 = await call(client, "get_job_log", {"job_id": geometry_job, "tail": 6})
+            record("get_job_log tail=6",
+                   (log6 or {}).get("status") == "success"
+                   and len((log6 or {}).get("log_lines", [])) > 0,
+                   f"{len((log6 or {}).get('log_lines', []))} lines")
+            logall = await call(client, "get_job_log", {"job_id": geometry_job, "tail": 0})
+            record("get_job_log tail=0 returns all lines",
+                   (logall or {}).get("status") == "success"
+                   and len((logall or {}).get("log_lines", [])) == (logall or {}).get("total_lines"),
+                   f"{len((logall or {}).get('log_lines', []))}/{ (logall or {}).get('total_lines')}")
+
+        for status_filter in ["pending", "running", "completed", "failed", "cancelled"]:
+            r = await call(client, "list_jobs", {"status": status_filter})
+            record(f"list_jobs(status={status_filter})",
+                   (r or {}).get("status") == "success" and isinstance(r.get("jobs"), list))
+
         cancel = await call(client, "cancel_job", {"job_id": "does-not-exist"})
         record("cancel unknown job -> error", (cancel or {}).get("status") == "error")
+
+        # cancel the path for a job that may still be running (race-tolerant:
+        # either it is cancelled, or it already completed).
+        sub = await call(client, "submit_rna_geometry_prediction",
+                         {"input_file": "examples/data/seq.a3m", "job_name": "e2e_cancel"})
+        cjid = (sub or {}).get("job_id")
+        if cjid:
+            c = await call(client, "cancel_job", {"job_id": cjid})
+            st = await wait_terminal(client, cjid)
+            record("cancel_job (running job path)",
+                   isinstance(c, dict) and "status" in c and st.get("status") in {"cancelled", "completed"},
+                   f"cancel={c.get('status')}, terminal={st.get('status')}")
 
     failed = [r for r in _results if not r[1]]
     print(f"\n{len(_results) - len(failed)}/{len(_results)} checks passed")
