@@ -5,7 +5,7 @@
 ### Prompt 1: List All Tools
 "What MCP tools are available from trRosettaRNA_v1_1? Give me a brief description of each."
 
-**Expected**: List of 12 tools including sync and async tools
+**Expected**: List of 13 tools including sync and async tools
 
 ### Prompt 2: Tool Details
 "Explain how to use the verify_rna_setup tool, including all parameters."

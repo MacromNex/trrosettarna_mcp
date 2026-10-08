@@ -13,7 +13,7 @@
 |---------------|--------|-------|
 | Server Startup | ✅ Passed | Server imports and initializes correctly |
 | Claude Code Installation | ✅ Passed | Verified with `claude mcp list` |
-| Tool Registration | ✅ Passed | All 12 tools properly registered |
+| Tool Registration | ✅ Passed | All 13 tools properly registered |
 | Job Management | ✅ Passed | Submit → Status → Result workflow works |
 | File Validation | ✅ Passed | Input/output validation working |
 | Error Handling | ✅ Passed | Structured error messages returned |
@@ -163,7 +163,7 @@ arg_mapping = {
 ```
 trrosettarna_mcp/
 ├── src/
-│   ├── server.py          # MCP server with 12 tools
+│   ├── server.py          # MCP server with 13 tools
 │   └── jobs/
 │       └── manager.py     # Job management system
 ├── scripts/               # Processing scripts

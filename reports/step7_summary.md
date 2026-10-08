@@ -9,7 +9,7 @@ The trRosettaRNA MCP server integration has been successfully tested and validat
 ### 1. Server Installation & Registration
 - ✅ MCP server successfully registered in Claude Code as `trRosettaRNA_v1_1`
 - ✅ Server connects and communicates properly with Claude
-- ✅ All 12 tools properly exposed through MCP interface
+- ✅ All 13 tools properly exposed through MCP interface
 
 ### 2. Comprehensive Testing
 - ✅ **Pre-flight validation**: Server imports, starts, and initializes correctly
@@ -72,7 +72,7 @@ The trRosettaRNA MCP server integration has been successfully tested and validat
 | Test Category | Status | Pass Rate | Notes |
 |---------------|--------|-----------|-------|
 | Server Startup | ✅ Passed | 100% | Fast startup, clean imports |
-| Tool Registration | ✅ Passed | 100% | All 12 tools accessible |
+| Tool Registration | ✅ Passed | 100% | All 13 tools accessible |
 | Job Management | ✅ Passed | 100% | Complete workflow functional |
 | File Validation | ✅ Passed | 100% | Proper error handling |
 | Sync Operations | ✅ Passed | 100% | Fast response times |
