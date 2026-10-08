@@ -45,6 +45,20 @@ python scripts/rna_msa_prediction.py \
     --config configs/rna_msa_prediction_config.json
 ```
 
+### Multiple inputs (comma-separated)
+
+`--input` (and `--ss_file` for MSA) accept a comma-separated list. With more
+than one input, `--output` is treated as a **directory** (a trailing `.npz`
+is stripped) and the script writes one `<stem>.npz` per input:
+
+```bash
+python scripts/rna_geometry_prediction.py \
+    --input examples/data/seq.a3m,examples/data/seq.dbn.a3m \
+    --output results/batch/
+```
+
+This is the form used by the MCP `submit_batch_rna_prediction` tool.
+
 ## Shared Library
 
 Common functions are in `scripts/lib/`:

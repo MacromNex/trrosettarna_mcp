@@ -14,7 +14,9 @@ Exit code is a machine contract: 0 only if every check passes.
 """
 import asyncio
 import json
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -110,13 +112,23 @@ async def main() -> int:
                 detail += f", result {size}B"
             record(f"{label} lifecycle", ok, detail)
 
-        batch = await call(client, "submit_batch_rna_prediction",
-                           {"input_files": ["examples/data/seq.a3m"], "prediction_type": "geometry"})
-        jid = (batch or {}).get("job_id")
-        if jid:
-            st = await wait_terminal(client, jid)
-            record("batch (single file) lifecycle", st.get("status") == "completed",
-                   f"job {jid} -> {st.get('status')}")
+        # Batch (BUG-R): two inputs must complete and yield one NPZ each.
+        with tempfile.TemporaryDirectory() as td:
+            fixtures = []
+            for name in ("a.a3m", "b.a3m"):
+                dst = Path(td) / name
+                shutil.copyfile(ROOT / "examples" / "data" / "seq.a3m", dst)
+                fixtures.append(str(dst))
+            batch = await call(client, "submit_batch_rna_prediction",
+                               {"input_files": fixtures, "prediction_type": "geometry",
+                                "job_name": "e2e_batch2"})
+            jid = (batch or {}).get("job_id")
+            if jid:
+                st = await wait_terminal(client, jid)
+                arts = sorted((ROOT / "jobs" / jid / "result").glob("*.npz"))
+                record("batch (two files) lifecycle",
+                       st.get("status") == "completed" and len(arts) == 2,
+                       f"job {jid} -> {st.get('status')}, {len(arts)} artifacts")
 
         jobs = await call(client, "list_jobs")
         record("list_jobs", (jobs or {}).get("status") == "success" and isinstance(jobs.get("jobs"), list))

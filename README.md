@@ -378,6 +378,10 @@ for f in examples/data/*.a3m; do
 done
 ```
 
+The scripts also accept a comma-separated list (used by the MCP batch tool):
+with more than one input, `--output` is a directory and one `<stem>.npz` is
+written per input.
+
 **Using MCP (in Claude Code):**
 ```
 Submit batch processing for geometry prediction on these files:

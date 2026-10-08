@@ -275,16 +275,48 @@ def main():
     print(f"Model directory: {args.model_dir}")
     print()
 
-    # Run prediction
-    result = run_rna_msa_prediction(
-        input_file=args.input,
-        ss_file=args.ss_file,
-        output_file=args.output,
-        config=config
-    )
+    inputs = [p for p in args.input.split(",") if p]
+    ss_files = [p for p in args.ss_file.split(",") if p]
 
-    print(f"✅ Success: {result.get('output_file', 'Completed')}")
-    return result
+    if len(ss_files) not in (1, len(inputs)):
+        print(f"❌ --ss_file count ({len(ss_files)}) must be 1 or match "
+              f"--input count ({len(inputs)})")
+        return 2
+
+    # Single input: historical behaviour (output is a file).
+    if len(inputs) == 1 and len(ss_files) == 1:
+        result = run_rna_msa_prediction(
+            input_file=inputs[0],
+            ss_file=ss_files[0],
+            output_file=args.output,
+            config=config,
+        )
+        print(f"✅ Success: {result.get('output_file', 'Completed')}")
+        return 0
+
+    # Multi-input mode (BUG-R): --output is a directory holding one <stem>.npz
+    # per input; a trailing .npz suffix is stripped.
+    out_dir = Path(args.output) if args.output else Path("results")
+    if out_dir.suffix.lower() == ".npz":
+        out_dir = out_dir.with_suffix("")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    failures = 0
+    for i, inp in enumerate(inputs):
+        ss = ss_files[i] if i < len(ss_files) else ss_files[0]
+        target = out_dir / f"{Path(inp).stem}.npz"
+        try:
+            run_rna_msa_prediction(
+                input_file=inp,
+                ss_file=ss,
+                output_file=str(target),
+                config=config,
+            )
+            print(f"✅ Success: {target}")
+        except Exception as e:
+            print(f"❌ FAILED {inp}: {type(e).__name__}: {e}")
+            failures += 1
+    return 1 if failures else 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

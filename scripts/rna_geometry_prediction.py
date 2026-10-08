@@ -305,15 +305,47 @@ def main():
     print(f"Model directory: {args.model_dir}")
     print()
 
-    # Run prediction
-    result = run_rna_geometry_prediction(
-        input_file=args.input,
-        output_file=args.output,
-        config=config
-    )
+    inputs = [p for p in args.input.split(",") if p]
+    ss_files = [p for p in (args.ss_file or "").split(",") if p]
 
-    print(f"✅ Success: {result.get('output_file', 'Completed')}")
-    return result
+    # Single input: keep the historical "output is a file" behaviour and
+    # actually honour --ss_file (BUG-U: it was previously dropped because it
+    # was placed in `config` while run_* reads it from **kwargs).
+    if len(inputs) <= 1 and len(ss_files) <= 1:
+        result = run_rna_geometry_prediction(
+            input_file=inputs[0],
+            output_file=args.output,
+            config=config,
+            ss_file=ss_files[0] if ss_files else None,
+            ss_format=args.ss_format,
+        )
+        print(f"✅ Success: {result.get('output_file', 'Completed')}")
+        return 0
+
+    # Multi-input mode (BUG-R): --output is a directory holding one <stem>.npz
+    # per input; a trailing .npz suffix is stripped.
+    out_dir = Path(args.output) if args.output else Path("results")
+    if out_dir.suffix.lower() == ".npz":
+        out_dir = out_dir.with_suffix("")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    failures = 0
+    for i, inp in enumerate(inputs):
+        ss = ss_files[i] if i < len(ss_files) else (ss_files[0] if len(ss_files) == 1 else None)
+        target = out_dir / f"{Path(inp).stem}.npz"
+        try:
+            run_rna_geometry_prediction(
+                input_file=inp,
+                output_file=str(target),
+                config=config,
+                ss_file=ss,
+                ss_format=args.ss_format,
+            )
+            print(f"✅ Success: {target}")
+        except Exception as e:
+            print(f"❌ FAILED {inp}: {type(e).__name__}: {e}")
+            failures += 1
+    return 1 if failures else 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
