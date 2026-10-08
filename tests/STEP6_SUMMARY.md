@@ -16,7 +16,7 @@ All tasks have been completed and tested successfully. The trRosettaRNA MCP serv
 - [x] **Job management tools** working (status, result, log, cancel, list)
 - [x] **Clear tool descriptions** optimized for LLM understanding
 - [x] **Structured error handling** with consistent response format
-- [x] **Server starts successfully**: `mamba run -p ./env fastmcp dev src/server.py`
+- [x] **Server starts successfully**: `mamba run -p ./env fastmcp dev inspector src/server.py`
 - [x] **All tests pass**: Both unit tests and integration tests with real ML models
 - [x] **Comprehensive documentation** created
 
@@ -122,7 +122,7 @@ mamba run -p ./env pip install fastmcp loguru
 python tests/test_mcp.py
 
 # Start server
-mamba run -p ./env fastmcp dev src/server.py
+mamba run -p ./env fastmcp dev inspector src/server.py
 ```
 
 ### With Claude Desktop
