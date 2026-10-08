@@ -211,6 +211,8 @@ def predict_rna_geometry(
         input_path = Path(input_file)
         if not input_path.exists():
             return {"status": "error", "error": f"Input file not found: {input_file}"}
+        if input_path.suffix != ".a3m":
+            return {"status": "error", "error": "Expected .a3m format"}
 
         result = run_rna_geometry_prediction(
             input_file=input_file,
@@ -254,8 +256,12 @@ def predict_rna_with_msa(
 
         if not input_path.exists():
             return {"status": "error", "error": f"Input file not found: {input_file}"}
+        if input_path.suffix != ".a3m":
+            return {"status": "error", "error": "Expected .a3m format"}
         if not ss_path.exists():
             return {"status": "error", "error": f"Secondary structure file not found: {ss_file}"}
+        if ss_path.suffix not in (".dbn", ".ct", ".prob"):
+            return {"status": "error", "error": "Expected .dbn, .ct, or .prob format"}
 
         result = run_rna_msa_prediction(
             input_file=input_file,

@@ -83,6 +83,9 @@ async def main() -> int:
         record("sync predict_rna_geometry",
                (sync or {}).get("status") == "success" and bool(sync.get("output_file")),
                f"{len(json.dumps(sync, default=str))} bytes")
+        bad_fmt = await call(client, "predict_rna_geometry", {"input_file": "examples/data/seq.fasta"})
+        record("predict rejects non-.a3m (BUG-Y)", (bad_fmt or {}).get("status") == "error",
+               str((bad_fmt or {}).get("error"))[:60])
         sync2 = await call(client, "predict_rna_with_msa",
                            {"input_file": "examples/data/seq.a3m",
                             "ss_file": "examples/data/seq_fixed.dbn",

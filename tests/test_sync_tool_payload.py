@@ -58,3 +58,14 @@ def test_predict_msa_payload_is_serialisable(monkeypatch):
     assert out["status"] == "success"
     blob = json.dumps(out)
     assert len(blob) < 500_000, f"payload too large: {len(blob)} bytes"
+
+
+def test_predict_rejects_non_a3m_input():
+    """BUG-Y: predict tools must enforce the same .a3m contract as validate_*."""
+    out = server.predict_rna_geometry("examples/data/seq.fasta", None)
+    assert out["status"] == "error" and ".a3m" in out["error"], out
+
+
+def test_predict_msa_rejects_bad_ss_extension():
+    out = server.predict_rna_with_msa("examples/data/seq.a3m", "examples/data/seq.pdb", None)
+    assert out["status"] == "error" and ".dbn" in out["error"], out
