@@ -35,7 +35,7 @@
   "output": {
     "format": "npz",
     "compression": true,
-    "include_metadata": true
+    "include_metadata": false
   },
 
   "device": {

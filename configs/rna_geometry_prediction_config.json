@@ -32,7 +32,7 @@
   "output": {
     "format": "npz",
     "compression": true,
-    "include_metadata": true,
+    "include_metadata": false,
     "note": "Output contains predicted geometries for 3D folding (PyRosetta step skipped)"
   },
 
