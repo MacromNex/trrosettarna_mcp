@@ -8,7 +8,6 @@ from pathlib import Path
 from datetime import datetime
 from typing import Optional, Dict, Any
 from enum import Enum
-import sys
 import os
 
 class JobStatus(Enum):

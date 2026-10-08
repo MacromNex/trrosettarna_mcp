@@ -3,7 +3,6 @@
 Covers the DBN header (">query") that previously crashed ss2mat() with
 IndexError, plus dot-bracket / CT / SPOT-RNA parsing contracts.
 """
-import numpy as np
 import pytest
 from pathlib import Path
 

@@ -5,9 +5,8 @@ Provides both synchronous and asynchronous (submit) APIs for RNA structure predi
 
 from fastmcp import FastMCP
 from pathlib import Path
-from typing import Optional, List, Union, Dict, Any
+from typing import Optional, List
 import sys
-import os
 
 # Setup paths
 SCRIPT_DIR = Path(__file__).parent.resolve()
