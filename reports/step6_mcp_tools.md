@@ -345,10 +345,10 @@ Common error types:
 ### Unit Tests
 ```bash
 # Basic functionality tests
-python src/test_mcp.py
+python tests/test_mcp.py
 
 # Integration tests with actual ML models
-mamba run -p ./env_py3.8 python src/test_integration.py
+mamba run -p ./env_py3.8 python tests/test_integration.py
 ```
 
 ### Manual Testing
