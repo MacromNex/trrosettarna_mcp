@@ -125,8 +125,14 @@ class JobManager:
                     self._running_jobs[job_id] = process
                     process.wait()
 
-                # Update status
-                if process.returncode == 0:
+                # Update status. Re-read the on-disk record first: cancel_job()
+                # may have marked this job CANCELLED while we were waiting, and
+                # terminate() makes returncode != 0 -- that must NOT be rewritten
+                # as FAILED (BUG-Z).
+                current = self._load_metadata(job_id) or {}
+                if current.get("status") == JobStatus.CANCELLED.value:
+                    metadata["status"] = JobStatus.CANCELLED.value
+                elif process.returncode == 0:
                     metadata["status"] = JobStatus.COMPLETED.value
                 else:
                     metadata["status"] = JobStatus.FAILED.value

@@ -171,8 +171,11 @@ async def main() -> int:
         if cjid:
             c = await call(client, "cancel_job", {"job_id": cjid})
             st = await wait_terminal(client, cjid)
-            record("cancel_job (running job path)",
-                   isinstance(c, dict) and "status" in c and st.get("status") in {"cancelled", "completed"},
+            cancel_ok = isinstance(c, dict) and "status" in c and (
+                (c.get("status") == "success" and st.get("status") == "cancelled")
+                or (c.get("status") == "error" and st.get("status") in {"completed", "failed"})
+            )
+            record("cancel_job (running job path)", cancel_ok,
                    f"cancel={c.get('status')}, terminal={st.get('status')}")
 
     failed = [r for r in _results if not r[1]]
