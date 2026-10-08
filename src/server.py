@@ -21,6 +21,50 @@ from jobs.manager import job_manager
 # Create MCP server
 mcp = FastMCP("trRosettaRNA_v1.1")
 
+def _jsonable(obj):
+    """Recursively convert numpy arrays/scalars to JSON-serialisable types.
+
+    FastMCP 4.x requires a tool that declares an output schema to return
+    structured (JSON-serialisable) content (BUG-W).
+    """
+    import numpy as _np
+
+    if isinstance(obj, dict):
+        return {k: _jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_jsonable(v) for v in obj]
+    if isinstance(obj, _np.ndarray):
+        return obj.tolist()
+    if isinstance(obj, _np.generic):
+        return obj.item()
+    return obj
+
+
+def _prediction_payload(result: dict) -> dict:
+    """Compact, JSON-serialisable payload for sync prediction tools (BUG-W).
+
+    The full per-atom distance distributions (49x49x38 per key, ~15 MB as
+    JSON) stay in the output NPZ; inline we return the contact map plus
+    metadata, and list the available distance keys.
+    """
+    import numpy as _np
+
+    preds = result.get("predictions", {}) or {}
+    contact = preds.get("contact")
+    distance = preds.get("distance") or {}
+    return {
+        "status": "success",
+        "output_file": result.get("output_file"),
+        "metadata": _jsonable(result.get("metadata", {})),
+        "predictions": {
+            "contact": _np.round(_np.asarray(contact), 4).tolist()
+            if contact is not None else None,
+        },
+        "distance_keys": sorted(distance.keys()) if isinstance(distance, dict) else [],
+        "note": "Full distance distributions are stored in output_file (.npz).",
+    }
+
+
 # ==============================================================================
 # Job Management Tools (for async operations)
 # ==============================================================================
@@ -172,7 +216,7 @@ def predict_rna_geometry(
             input_file=input_file,
             output_file=output_file
         )
-        return {"status": "success", **result}
+        return _prediction_payload(result)
     except FileNotFoundError as e:
         return {"status": "error", "error": f"File not found: {e}"}
     except Exception as e:
@@ -218,7 +262,7 @@ def predict_rna_with_msa(
             ss_file=ss_file,
             output_file=output_file
         )
-        return {"status": "success", **result}
+        return _prediction_payload(result)
     except FileNotFoundError as e:
         return {"status": "error", "error": f"File not found: {e}"}
     except Exception as e:
