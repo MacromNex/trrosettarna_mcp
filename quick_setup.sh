@@ -13,7 +13,10 @@ echo "Setting up trRosettaRNA MCP..."
 (echo "Warning: Neither mamba nor conda found, creating venv instead" && python3 -m venv ./env)
 
 # Install main environment dependencies
-./env/bin/pip install fastmcp loguru click pandas numpy tqdm pytest
+./env/bin/pip install fastmcp loguru click pandas "numpy<2" tqdm pytest
+# CPU-only PyTorch + einops so the synchronous MCP tools work in-process
+./env/bin/pip install --index-url https://download.pytorch.org/whl/cpu "torch==1.13.1"
+./env/bin/pip install "einops==0.8.0"
 
 # Create legacy Python 3.8 environment from trRosettaRNA's environment file
 if [ -f repo/trRosettaRNA_v1.1/linux.yml ]; then

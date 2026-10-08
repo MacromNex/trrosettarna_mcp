@@ -77,16 +77,23 @@ async def main() -> int:
         record("get_example_data_info", (info or {}).get("status") == "success")
 
         # Declared limitation BUG-N: sync tools need torch, absent from ./env.
-        sync = await call(client, "predict_rna_geometry", {"input_file": "examples/data/seq.a3m"})
-        record("sync predict_rna_geometry error contract (BUG-N)", (sync or {}).get("status") == "error",
-               str((sync or {}).get("error"))[:60])
+        sync = await call(client, "predict_rna_geometry",
+                          {"input_file": "examples/data/seq.a3m",
+                           "output_file": "results/_e2e_sync_geo.npz"})
+        record("sync predict_rna_geometry",
+               (sync or {}).get("status") == "success" and bool(sync.get("output_file")),
+               f"{len(json.dumps(sync, default=str))} bytes")
         sync2 = await call(client, "predict_rna_with_msa",
-                           {"input_file": "examples/data/seq.a3m", "ss_file": "examples/data/seq_fixed.dbn"})
-        record("sync predict_rna_with_msa error contract (BUG-N)", (sync2 or {}).get("status") == "error",
-               str((sync2 or {}).get("error"))[:60])
-        sync3 = await call(client, "verify_rna_setup", {"test_model_loading": False})
-        record("sync verify_rna_setup error contract (BUG-N)", (sync3 or {}).get("status") == "error",
-               str((sync3 or {}).get("error"))[:60])
+                           {"input_file": "examples/data/seq.a3m",
+                            "ss_file": "examples/data/seq_fixed.dbn",
+                            "output_file": "results/_e2e_sync_msa.npz"})
+        record("sync predict_rna_with_msa", (sync2 or {}).get("status") == "success",
+               f"{len(json.dumps(sync2, default=str))} bytes")
+        sync3 = await call(client, "verify_rna_setup", {"test_model_loading": True})
+        record("sync verify_rna_setup (6/6)",
+               (sync3 or {}).get("status") == "success"
+               and (sync3 or {}).get("summary", {}).get("total") == 6,
+               str((sync3 or {}).get("summary")))
 
         geometry_job = None
         for label, tool, args, artifact in [

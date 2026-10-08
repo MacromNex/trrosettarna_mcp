@@ -76,7 +76,11 @@ If you prefer manual installation (dual environment setup required):
 # Create main MCP environment (Python 3.10)
 mamba create -p ./env python=3.10 pip -y
 mamba activate ./env
-pip install fastmcp loguru click pandas numpy tqdm
+# numpy<2 is required by the CPU PyTorch 1.13 runtime
+pip install fastmcp loguru click pandas "numpy<2" tqdm
+# CPU-only PyTorch + einops so the synchronous MCP tools work in-process
+pip install --index-url https://download.pytorch.org/whl/cpu "torch==1.13.1"
+pip install "einops==0.8.0"
 
 # Create legacy environment for trRosettaRNA (Python 3.8)
 mamba env create -f repo/trRosettaRNA_v1.1/linux.yml -p ./env_py3.8
@@ -314,14 +318,13 @@ These tools return a job_id for tracking (> 10 minutes):
 
 ---
 
-### Known Limitations
+### Synchronous tools
 
-- The main MCP environment (`./env`) does **not** ship PyTorch, so the three
-  synchronous tools (`verify_rna_setup`, `predict_rna_geometry`,
-  `predict_rna_with_msa`) return
-  `{"status": "error", "error": "No module named 'torch'"}`.
-  Use the background `submit_*` tools (they run in `./env_py3.8`) or run the
-  scripts directly with `./env_py3.8/bin/python`.
+`verify_rna_setup`, `predict_rna_geometry` and `predict_rna_with_msa` run
+**in-process** in the main environment, so `./env` needs a CPU-only PyTorch
+build (installed by `quick_setup.sh` and the manual steps above). These tools
+return a compact payload (contact map + metadata); the full per-atom distance
+distributions are written to `output_file` (`.npz`).
 
 ## Examples
 
