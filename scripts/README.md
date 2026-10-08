@@ -53,7 +53,7 @@ Common functions are in `scripts/lib/`:
 ## Dependencies
 
 ### Essential Packages (must be installed)
-- `torch` (PyTorch 1.11.0+ for model loading)
+- `torch` (PyTorch 1.13.1, CPU build, for model loading)
 - `numpy` (scientific computing)
 - `einops` (tensor operations)
 
@@ -90,10 +90,10 @@ def verify_rna_setup():
 ### Python 3.8 Environment (./env_py3.8)
 Required for all scripts due to trRosettaRNA dependencies:
 - Python 3.8.20
-- PyTorch 1.11.0 with CUDA 11.3
+- PyTorch 1.13.1 (CPU-only; no CUDA)
 - NumPy 1.24.4
-- einops 0.8.1
-- CUDA toolkit 11.3.1 (for GPU acceleration)
+- einops 0.8.0
+- CUDA toolkit: not installed (all runs are CPU-only)
 
 ### Activation Commands
 ```bash

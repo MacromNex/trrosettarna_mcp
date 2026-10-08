@@ -55,7 +55,7 @@ trRosettaRNA v1.1 MCP provides RNA structure prediction capabilities through bot
 - Conda or Mamba (mamba recommended for faster installation)
 - Python 3.10+ (for MCP server)
 - Python 3.8 (for trRosettaRNA scripts)
-- CUDA 11.3+ (optional, for GPU acceleration)
+- CUDA-capable GPU + a CUDA build of PyTorch (optional; the shipped `env_py3.8` is CPU-only)
 
 ### Quick Setup
 

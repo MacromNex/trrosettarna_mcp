@@ -24,7 +24,7 @@ All tasks have been completed and tested successfully. The trRosettaRNA MCP serv
 
 ### Dual Environment Setup
 - **MCP Server**: Python 3.10 environment (`./env`) with fastmcp
-- **trRosettaRNA Scripts**: Python 3.8 environment (`./env_py3.8`) with PyTorch 1.11.0
+- **trRosettaRNA Scripts**: Python 3.8 environment (`./env_py3.8`) with PyTorch 1.13.1 (CPU)
 - **Cross-Environment Execution**: Automatic package manager detection (mamba/conda)
 
 ### API Design
