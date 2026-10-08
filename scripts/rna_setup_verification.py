@@ -29,6 +29,7 @@ import numpy as np
 # Local shared library
 sys.path.insert(0, str(Path(__file__).parent))
 from lib.io import load_json
+from lib.utils import merge_cli_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -302,7 +303,7 @@ def run_rna_setup_verification(
     ]
 
     # Add model loading test if requested
-    if kwargs.get('test_model_loading', False):
+    if config.get('test_model_loading', False) or kwargs.get('test_model_loading', False):
         tests.append(("Model Loading", lambda: test_model_loading(config)))
 
     results = {}
@@ -360,40 +361,34 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument('--config', '-c', help='Config file (JSON)')
-    parser.add_argument('--data_dir', default='examples/data',
+    parser.add_argument('--data_dir', default=None,
                        help='Data directory (default: examples/data)')
-    parser.add_argument('--model_dir', default='examples/params/model_1',
+    parser.add_argument('--model_dir', default=None,
                        help='Model directory (default: examples/params/model_1)')
-    parser.add_argument('--test_model_loading', action='store_true',
+    parser.add_argument('--test_model_loading', action='store_true', default=None,
                        help='Include model loading test')
-    parser.add_argument('--verbose', '-v', action='store_true',
+    parser.add_argument('--verbose', '-v', action='store_true', default=None,
                        help='Verbose output')
 
     args = parser.parse_args()
 
-    # Load config if provided
-    config = None
-    if args.config:
-        config = load_json(args.config)
-
-    # Override with command line arguments
-    cli_config = {
+    # Config precedence (BUG-X): defaults < --config file < explicit CLI flags.
+    file_config = load_json(args.config) if args.config else {}
+    config = merge_cli_config(file_config, {
         "data_dir": args.data_dir,
         "model_dir": args.model_dir,
-        "test_model_loading": args.test_model_loading
-    }
+        "test_model_loading": args.test_model_loading,
+        "verbose": args.verbose,
+    }, defaults=DEFAULT_CONFIG)
 
-    if config:
-        config.update(cli_config)
-    else:
-        config = cli_config
+    run_kwargs = {}
+    if args.test_model_loading is not None:
+        run_kwargs["test_model_loading"] = args.test_model_loading
+    if args.verbose is not None:
+        run_kwargs["verbose"] = args.verbose
 
     # Run verification
-    result = run_rna_setup_verification(
-        config=config,
-        test_model_loading=args.test_model_loading,
-        verbose=args.verbose,
-    )
+    result = run_rna_setup_verification(config=config, **run_kwargs)
 
     # Return appropriate exit code
     return 0 if result['summary']['success'] else 1

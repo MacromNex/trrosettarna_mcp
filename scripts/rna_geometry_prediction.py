@@ -30,7 +30,7 @@ import torch
 # Local shared library
 sys.path.insert(0, str(Path(__file__).parent))
 from lib.io import save_npz, load_json
-from lib.utils import parse_a3m, parse_secondary_structure
+from lib.utils import parse_a3m, parse_secondary_structure, merge_cli_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -125,7 +125,7 @@ def run_rna_geometry_prediction(
         ss_file = Path(ss_file)
         if ss_file.exists():
             print(f"Loading secondary structure from {ss_file}...")
-            ss_format = kwargs.get('ss_format', 'dot_bracket')
+            ss_format = kwargs.get('ss_format', config.get('ss_format', 'dot_bracket'))
             ss_matrix = parse_secondary_structure(ss_file, ss_format, expected_length=msa.shape[1])
             print(f"Secondary structure matrix shape: {ss_matrix.shape}")
         else:
@@ -263,46 +263,37 @@ def main():
     parser.add_argument('--output', '-o', help='Output NPZ file for geometries')
     parser.add_argument('--config', '-c', help='Config file (JSON)')
     parser.add_argument('--ss_file', help='Secondary structure file (optional)')
-    parser.add_argument('--ss_format', default='dot_bracket',
+    parser.add_argument('--ss_format', default=None,
                        choices=['dot_bracket', 'ct', 'spot_prob'],
                        help='Secondary structure format (default: dot_bracket)')
-    parser.add_argument('--model_dir', default='examples/params/model_1',
+    parser.add_argument('--model_dir', default=None,
                        help='Model directory (default: examples/params/model_1)')
-    parser.add_argument('--gpu', default='-1', help='GPU ID (-1 for CPU)')
-    parser.add_argument('--cpu', type=int, default=2, help='Number of CPU cores')
-    parser.add_argument('--nrows', type=int, default=1000, help='Maximum MSA rows')
-    parser.add_argument('--contact_threshold', type=float, default=0.5,
+    parser.add_argument('--gpu', default=None, help='GPU ID (-1 for CPU)')
+    parser.add_argument('--cpu', type=int, default=None, help='Number of CPU cores')
+    parser.add_argument('--nrows', type=int, default=None, help='Maximum MSA rows')
+    parser.add_argument('--contact_threshold', type=float, default=None,
                        help='Contact probability threshold (default: 0.5)')
 
     args = parser.parse_args()
 
-    # Load config if provided
-    config = None
-    if args.config:
-        config = load_json(args.config)
-
-    # Override with command line arguments
-    cli_config = {
+    # Config precedence (BUG-X): defaults < --config file < explicit CLI flags.
+    # Only flags the user actually passed override the file, so the documented
+    # nested configs/*.json now take effect.
+    file_config = load_json(args.config) if args.config else {}
+    config = merge_cli_config(file_config, {
         "model_dir": args.model_dir,
         "gpu": args.gpu,
         "cpu": args.cpu,
         "nrows": args.nrows,
         "contact_threshold": args.contact_threshold,
-        "ss_file": args.ss_file,
-        "ss_format": args.ss_format
-    }
-
-    if config:
-        config.update(cli_config)
-    else:
-        config = cli_config
+    }, defaults=DEFAULT_CONFIG)
 
     print("=== Basic RNA Geometry Prediction ===")
     print(f"Input MSA: {args.input}")
     if args.ss_file:
-        print(f"Secondary structure: {args.ss_file} (format: {args.ss_format})")
+        print(f"Secondary structure: {args.ss_file} (format: {args.ss_format or config.get('ss_format', 'dot_bracket')})")
     print(f"Output: {args.output}")
-    print(f"Model directory: {args.model_dir}")
+    print(f"Model directory: {config.get('model_dir', DEFAULT_CONFIG['model_dir'])}")
     print()
 
     inputs = [p for p in args.input.split(",") if p]
@@ -312,12 +303,14 @@ def main():
     # actually honour --ss_file (BUG-U: it was previously dropped because it
     # was placed in `config` while run_* reads it from **kwargs).
     if len(inputs) <= 1 and len(ss_files) <= 1:
+        kwargs = {"ss_file": ss_files[0] if ss_files else None}
+        if args.ss_format is not None:
+            kwargs["ss_format"] = args.ss_format
         result = run_rna_geometry_prediction(
             input_file=inputs[0],
             output_file=args.output,
             config=config,
-            ss_file=ss_files[0] if ss_files else None,
-            ss_format=args.ss_format,
+            **kwargs,
         )
         print(f"✅ Success: {result.get('output_file', 'Completed')}")
         return 0
@@ -334,12 +327,14 @@ def main():
         ss = ss_files[i] if i < len(ss_files) else (ss_files[0] if len(ss_files) == 1 else None)
         target = out_dir / f"{Path(inp).stem}.npz"
         try:
+            bkwargs = {"ss_file": ss}
+            if args.ss_format is not None:
+                bkwargs["ss_format"] = args.ss_format
             run_rna_geometry_prediction(
                 input_file=inp,
                 output_file=str(target),
                 config=config,
-                ss_file=ss,
-                ss_format=args.ss_format,
+                **bkwargs,
             )
             print(f"✅ Success: {target}")
         except Exception as e:

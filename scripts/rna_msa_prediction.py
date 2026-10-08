@@ -30,7 +30,7 @@ import torch
 # Local shared library
 sys.path.insert(0, str(Path(__file__).parent))
 from lib.io import save_npz, load_json
-from lib.utils import parse_a3m, parse_secondary_structure
+from lib.utils import parse_a3m, parse_secondary_structure, merge_cli_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -124,7 +124,7 @@ def run_rna_msa_prediction(
 
     # Parse secondary structure
     print(f"Loading secondary structure from {ss_file}...")
-    ss_format = kwargs.get('ss_format', 'dot_bracket')
+    ss_format = kwargs.get('ss_format', config.get('ss_format', 'dot_bracket'))
     ss_matrix = parse_secondary_structure(ss_file, ss_format, expected_length=msa.shape[1])
     print(f"Secondary structure matrix shape: {ss_matrix.shape}")
 
@@ -235,44 +235,34 @@ def main():
     parser.add_argument('--ss_file', '-ss', required=True, help='Secondary structure file')
     parser.add_argument('--output', '-o', help='Output NPZ file for predictions')
     parser.add_argument('--config', '-c', help='Config file (JSON)')
-    parser.add_argument('--ss_format', default='dot_bracket',
+    parser.add_argument('--ss_format', default=None,
                        choices=['dot_bracket', 'ct', 'spot_prob'],
                        help='Secondary structure format (default: dot_bracket)')
-    parser.add_argument('--model_dir', default='examples/params/model_1',
+    parser.add_argument('--model_dir', default=None,
                        help='Model directory (default: examples/params/model_1)')
-    parser.add_argument('--gpu', default='-1', help='GPU ID (-1 for CPU)')
-    parser.add_argument('--cpu', type=int, default=2, help='Number of CPU cores')
-    parser.add_argument('--nrows', type=int, default=1000, help='Maximum MSA rows')
-    parser.add_argument('--contact_threshold', type=float, default=0.5,
+    parser.add_argument('--gpu', default=None, help='GPU ID (-1 for CPU)')
+    parser.add_argument('--cpu', type=int, default=None, help='Number of CPU cores')
+    parser.add_argument('--nrows', type=int, default=None, help='Maximum MSA rows')
+    parser.add_argument('--contact_threshold', type=float, default=None,
                        help='Contact probability threshold (default: 0.5)')
 
     args = parser.parse_args()
 
-    # Load config if provided
-    config = None
-    if args.config:
-        config = load_json(args.config)
-
-    # Override with command line arguments
-    cli_config = {
+    # Config precedence (BUG-X): defaults < --config file < explicit CLI flags.
+    file_config = load_json(args.config) if args.config else {}
+    config = merge_cli_config(file_config, {
         "model_dir": args.model_dir,
         "gpu": args.gpu,
         "cpu": args.cpu,
         "nrows": args.nrows,
         "contact_threshold": args.contact_threshold,
-        "ss_format": args.ss_format
-    }
-
-    if config:
-        config.update(cli_config)
-    else:
-        config = cli_config
+    }, defaults=DEFAULT_CONFIG)
 
     print("=== MSA-based RNA Structure Prediction ===")
     print(f"Input MSA: {args.input}")
-    print(f"Secondary structure: {args.ss_file} (format: {args.ss_format})")
+    print(f"Secondary structure: {args.ss_file} (format: {args.ss_format or config.get('ss_format', 'dot_bracket')})")
     print(f"Output: {args.output}")
-    print(f"Model directory: {args.model_dir}")
+    print(f"Model directory: {config.get('model_dir', DEFAULT_CONFIG['model_dir'])}")
     print()
 
     inputs = [p for p in args.input.split(",") if p]

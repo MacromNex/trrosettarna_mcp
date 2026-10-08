@@ -213,3 +213,63 @@ def parse_secondary_structure(ss_file: Union[str, Path], ss_format: str = 'dot_b
         raise ValueError(f'Secondary structure length {len(ss_matrix)} != expected length {expected_length}')
 
     return ss_matrix
+
+# Nested key pairs used by the shipped configs/*.json -> flat keys read by the
+# scripts. Mirrors the approach used in gtex_mcp (flatten_config) and
+# paperscraper_mcp (normalize_script_config).
+_NESTED_KEY_MAP = {
+    ("model", "dir"): "model_dir",
+    ("paths", "model_dir"): "model_dir",
+    ("paths", "data_dir"): "data_dir",
+    ("processing", "max_msa_rows"): "nrows",
+    ("processing", "cpu_cores"): "cpu",
+    ("processing", "gpu_id"): "gpu",
+    ("prediction", "contact_threshold"): "contact_threshold",
+    ("secondary_structure", "format"): "ss_format",
+    ("required_files", "data"): "required_data_files",
+    ("required_files", "model"): "required_model_files",
+    ("output", "verbose"): "verbose",
+    ("tests", "model_loading"): "test_model_loading",
+}
+
+
+def flatten_config(config: "Optional[dict]" = None) -> dict:
+    """Flatten the documented nested config layout into the scripts' flat keys.
+
+    ``configs/*.json`` (and the README "Config Example") are nested, e.g.
+    ``{"model": {"dir": ...}, "prediction": {"contact_threshold": 0.5}}``,
+    while the scripts read flat keys (``model_dir``, ``contact_threshold``).
+    This converts the documented shape so ``--config configs/...`` actually
+    takes effect; already-flat keys are passed through unchanged.
+    """
+    if not config:
+        return {}
+    flat = {}
+    for key, value in config.items():
+        if key.startswith("_"):
+            continue
+        if isinstance(value, dict):
+            for sub_key, sub_value in value.items():
+                mapped = _NESTED_KEY_MAP.get((key, sub_key))
+                if not mapped:
+                    continue
+                if mapped == "test_model_loading" and isinstance(sub_value, dict):
+                    sub_value = bool(sub_value.get("enabled", False))
+                flat[mapped] = sub_value
+        else:
+            flat[key] = value
+    return flat
+
+
+def merge_cli_config(file_config=None, explicit_cli=None, defaults=None) -> dict:
+    """Merge with precedence: defaults < config file < explicit CLI flags.
+
+    ``explicit_cli`` should contain only values the user actually supplied
+    (``None`` entries are ignored), so argparse defaults can never shadow the
+    config file (BUG-X).
+    """
+    merged = dict(defaults or {})
+    merged.update(flatten_config(file_config))
+    if explicit_cli:
+        merged.update({k: v for k, v in explicit_cli.items() if v is not None})
+    return merged
