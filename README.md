@@ -432,6 +432,7 @@ The `examples/data/` directory contains sample data for testing:
 |------|-------------|----------|
 | `seq.a3m` | Multiple sequence alignment (49 nucleotides, 19 sequences) | `predict_rna_geometry`, `predict_rna_with_msa` |
 | `seq_fixed.dbn` | Secondary structure in dot-bracket notation | `predict_rna_with_msa` |
+| `seq.dbn` | Secondary structure in dot-bracket notation (FASTA-style `>query` header) | `predict_rna_with_msa` |
 | `seq.fasta` | RNA sequence in FASTA format | Reference sequence |
 | `seq.ct` | Secondary structure in CT format | Alternative structure format |
 | `seq.prob` | SPOT-RNA probability matrix | Probabilistic structure constraints |
