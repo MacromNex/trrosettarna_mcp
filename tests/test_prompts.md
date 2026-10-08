@@ -142,10 +142,12 @@
 
 **Expected**: Job submission, status checking, log viewing, and cancellation workflow
 
-### Prompt 27: Resource Management
-"Show me all currently running jobs, their resource usage, and clean up any failed jobs."
+### Prompt 27: Job Triage
+"Show me all currently running and failed jobs, and advise how to clean up failed ones."
 
-**Expected**: Job listing, status summary, and cleanup recommendations
+**Expected**: `list_jobs` output (`jobs`/`status`/`total`) plus advisory cleanup
+guidance. NOTE: per-job resource usage and an automated cleanup tool are not
+provided by this server.
 
 ## Performance Tests
 
@@ -154,10 +156,11 @@
 
 **Expected**: Multiple jobs running concurrently
 
-### Prompt 29: Large File Handling
-"Test the system with the largest available example file and monitor memory usage."
+### Prompt 29: Largest Available Example
+"Run a prediction on the largest available example file (examples/data/seq.a3m, 49 nt)."
 
-**Expected**: Appropriate handling of large files
+**Expected**: Prediction completes; NOTE: the repo ships no large-sequence fixture,
+so large-input behaviour is out of scope.
 
 ### Prompt 30: Stress Testing
 "Submit 5 concurrent batch jobs and monitor system stability."
@@ -200,23 +203,22 @@
 
 ---
 
-## Expected Response Format
+## Actual Response Shapes
 
-Each tool should return structured results in this format:
+Tools do **not** share one envelope; each returns its own JSON-serialisable dict:
 
-```json
-{
-  "status": "success|error",
-  "result": { ... actual tool output ... },
-  "metadata": {
-    "tool_name": "...",
-    "execution_time": "...",
-    "output_files": [...],
-    "job_id": "..." // for submit tools
-  },
-  "error": "..." // only if status is error
-}
-```
+- `predict_rna_geometry` / `predict_rna_with_msa`:
+  `{"status":"success","output_file":...,"metadata":{...},"predictions":{"contact":[[...]]},"distance_keys":[...],"note":...}`
+  (full distance distributions live in `output_file` `.npz`)
+- `verify_rna_setup`: `{"status":"success|error","results":{...},"summary":{"passed":n,"total":m,"success":bool},"metadata":{...}}`
+- `validate_rna_input_files`: `{"status":"success","validation":{"input_file":{...},"ss_file":{...}}}`
+- `get_example_data_info`: `{"status":"success","examples_dir":...,"available_files":{...},"usage_examples":{...}}`
+- `list_jobs`: `{"status":"success","jobs":[...],"total":n}`
+- `get_job_status` / `get_job_result` / `get_job_log`: `{"status":...,...}`
+- submit tools: `{"status":"submitted","job_id":...,"message":...}`
+
+Failure paths use `{"status":"error","error":"..."}` (missing required arguments are
+rejected by the MCP framework before the tool runs).
 
 ## Success Criteria
 
@@ -224,7 +226,7 @@ Each tool should return structured results in this format:
 - ✅ All submit tools return job_id immediately
 - ✅ Job management tools work correctly
 - ✅ Error messages are clear and helpful
-- ✅ File validation catches all error cases
+- ✅ File validation catches error cases (`validate_rna_input_files` and the `predict_*` tools both enforce the `.a3m`/`.dbn|.ct|.prob` contract)
 - ✅ Batch processing handles multiple inputs
 - ✅ End-to-end workflows complete successfully
 - ✅ System remains stable under load
