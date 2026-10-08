@@ -55,6 +55,7 @@ def test_merge_precedence_default_config_cli():
     assert merge_cli_config(file_cfg, {"contact_threshold": 0.1}, defaults=defaults)["contact_threshold"] == 0.1
 
 
+@pytest.mark.slow
 def test_config_threshold_is_applied_end_to_end(tmp_path):
     cfg = tmp_path / "cfg.json"
     cfg.write_text(json.dumps({"prediction": {"contact_threshold": 0.99}}))
@@ -65,6 +66,7 @@ def test_config_threshold_is_applied_end_to_end(tmp_path):
     assert "Significant contacts (>0.99)" in p.stdout, p.stdout
 
 
+@pytest.mark.slow
 def test_explicit_cli_overrides_config(tmp_path):
     cfg = tmp_path / "cfg.json"
     cfg.write_text(json.dumps({"prediction": {"contact_threshold": 0.99}}))

@@ -13,3 +13,12 @@ import importlib.util
 collect_ignore = []
 if importlib.util.find_spec("torch") is None:
     collect_ignore.append("test_integration.py")
+
+
+def pytest_collection_modifyitems(config, items):
+    """Mark the legacy integration module as slow (it runs real inference)."""
+    import pytest
+
+    for item in items:
+        if str(getattr(item, "fspath", item.nodeid)).endswith("test_integration.py"):
+            item.add_marker(pytest.mark.slow)

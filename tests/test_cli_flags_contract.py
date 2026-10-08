@@ -22,6 +22,7 @@ def _run(args, timeout=300):
                           capture_output=True, text=True, timeout=timeout)
 
 
+@pytest.mark.slow
 def test_msa_ss_format_is_honoured(tmp_path):
     # seq.prob is a SPOT-RNA probability matrix: parsing it as dot-bracket fails.
     default = _run([str(MSA), "--input", "examples/data/seq.a3m",

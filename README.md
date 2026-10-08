@@ -570,6 +570,10 @@ print('MSA shape:', msa.shape)
 mamba activate ./env
 pytest tests/ -v
 
+# Tests that run real model inference / spawn the CLI are marked "slow" and
+# are skipped by default (pytest.ini). Run them explicitly:
+pytest -m slow
+
 # Activate legacy environment for script tests
 mamba activate ./env_py3.8
 python tests/test_integration.py
