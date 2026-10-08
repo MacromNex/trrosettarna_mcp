@@ -275,11 +275,15 @@ def main():
 
     # Single input: historical behaviour (output is a file).
     if len(inputs) == 1 and len(ss_files) == 1:
+        kwargs = {}
+        if args.ss_format is not None:
+            kwargs["ss_format"] = args.ss_format
         result = run_rna_msa_prediction(
             input_file=inputs[0],
             ss_file=ss_files[0],
             output_file=args.output,
             config=config,
+            **kwargs,
         )
         print(f"✅ Success: {result.get('output_file', 'Completed')}")
         return 0
@@ -296,11 +300,15 @@ def main():
         ss = ss_files[i] if i < len(ss_files) else ss_files[0]
         target = out_dir / f"{Path(inp).stem}.npz"
         try:
+            bkwargs = {}
+            if args.ss_format is not None:
+                bkwargs["ss_format"] = args.ss_format
             run_rna_msa_prediction(
                 input_file=inp,
                 ss_file=ss,
                 output_file=str(target),
                 config=config,
+                **bkwargs,
             )
             print(f"✅ Success: {target}")
         except Exception as e:

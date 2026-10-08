@@ -306,11 +306,14 @@ def run_rna_setup_verification(
     if config.get('test_model_loading', False) or kwargs.get('test_model_loading', False):
         tests.append(("Model Loading", lambda: test_model_loading(config)))
 
+    verbose = bool(config.get("verbose", False))
+
     results = {}
     for test_name, test_func in tests:
-        print(f"\n{'='*50}")
-        print(f"TEST: {test_name}")
-        print('='*50)
+        if verbose:
+            print(f"\n{'='*50}")
+            print(f"TEST: {test_name}")
+            print('='*50)
         try:
             results[test_name] = test_func()
         except Exception as e:
