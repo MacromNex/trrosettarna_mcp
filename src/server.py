@@ -119,11 +119,12 @@ def verify_rna_setup(
     try:
         from rna_setup_verification import run_rna_setup_verification
 
+        # `test_model_loading` is a signal for run_rna_setup_verification's
+        # **kwargs gate, not a config field (BUG-V: it was ignored when placed
+        # in `config`, so the model-loading test never ran).
         result = run_rna_setup_verification(
-            config={
-                "test_model_loading": test_model_loading,
-                "verbose": verbose
-            }
+            config={"verbose": verbose},
+            test_model_loading=test_model_loading,
         )
         # R17: distinguish "the check ran" from "the check succeeded".
         summary = result.get("summary", {}) if isinstance(result, dict) else {}

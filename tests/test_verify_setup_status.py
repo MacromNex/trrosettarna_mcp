@@ -34,3 +34,20 @@ def test_status_success_when_summary_passes(monkeypatch):
     out = server.verify_rna_setup(test_model_loading=True)
     assert out["status"] == "success", out
     assert "summary" in out
+
+
+def test_test_model_loading_is_forwarded(monkeypatch):
+    """BUG-V: the flag must be passed as a kwarg, not buried in config."""
+    captured = {}
+
+    def fake_runner(config=None, **kwargs):
+        captured["config"] = config
+        captured["kwargs"] = kwargs
+        return {"summary": {"success": True, "passed": 6, "total": 6}, "results": {}}
+
+    mod = types.ModuleType("rna_setup_verification")
+    mod.run_rna_setup_verification = fake_runner
+    monkeypatch.setitem(sys.modules, "rna_setup_verification", mod)
+
+    server.verify_rna_setup(test_model_loading=True, verbose=True)
+    assert captured["kwargs"].get("test_model_loading") is True, captured
