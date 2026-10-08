@@ -125,7 +125,16 @@ def verify_rna_setup(
                 "verbose": verbose
             }
         )
-        return {"status": "success", **result}
+        # R17: distinguish "the check ran" from "the check succeeded".
+        summary = result.get("summary", {}) if isinstance(result, dict) else {}
+        ok = bool(summary.get("success"))
+        payload = {"status": "success" if ok else "error", **result}
+        if not ok:
+            payload["error"] = (
+                f"setup verification failed: {summary.get('passed')}/"
+                f"{summary.get('total')} checks passed"
+            )
+        return payload
     except Exception as e:
         return {"status": "error", "error": str(e)}
 
