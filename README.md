@@ -405,6 +405,25 @@ Use verify_rna_setup with test_model_loading=true and verbose=true
 
 ---
 
+### Standalone Example Scripts (`examples/`)
+
+`examples/` also ships ready-made scripts from the original trRosettaRNA repo:
+
+| Script | Purpose | Usage |
+|--------|---------|-------|
+| `test_examples.py` | Environment / data / model sanity check | no arguments (6/6 on the shipped setup) |
+| `use_case_1_basic_rna_prediction_no_pyrosetta.py` | Geometry prediction without 3D folding | `-i <a3m> -o <npz>` |
+| `use_case_2_msa_with_custom_ss.py` | MSA + secondary-structure prediction | `-i <a3m> -ss <dbn> -o <npz>` |
+| `use_case_1_basic_rna_prediction.py` | Full pipeline incl. 3D folding | requires PyRosetta (excluded) |
+| `use_case_3_structure_modeling.py` | Full structure modelling | requires PyRosetta (excluded) |
+
+Run them with the legacy interpreter, for example:
+
+```bash
+./env_py3.8/bin/python examples/use_case_2_msa_with_custom_ss.py \
+  -i examples/data/seq.a3m -ss examples/data/seq_fixed.dbn -o results/uc2.npz
+```
+
 ## Demo Data
 
 The `examples/data/` directory contains sample data for testing:
