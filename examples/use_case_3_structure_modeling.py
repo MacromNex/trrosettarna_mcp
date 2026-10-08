@@ -6,7 +6,7 @@ This script demonstrates how to work with different secondary structure formats
 (CT, dot-bracket, SPOT-RNA probability) and perform 3D structure modeling.
 It includes utilities for format conversion and structure validation.
 
-Environment: env_py3.8 (requires PyTorch 1.11.0, Python 3.8)
+Environment: env_py3.8 (requires PyTorch 1.13.1 CPU, Python 3.8)
 """
 
 import os

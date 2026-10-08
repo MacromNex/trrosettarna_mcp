@@ -6,7 +6,7 @@ This script demonstrates RNA structure prediction using custom secondary structu
 in dot-bracket notation. It focuses on the geometry prediction step and shows
 how to work with different secondary structure formats.
 
-Environment: env_py3.8 (requires PyTorch 1.11.0, Python 3.8)
+Environment: env_py3.8 (requires PyTorch 1.13.1 CPU, Python 3.8)
 """
 
 import os

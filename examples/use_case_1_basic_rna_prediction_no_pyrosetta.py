@@ -9,7 +9,7 @@ NOTE: This version does NOT include the folding step as it requires PyRosetta
 which needs academic licensing. The output is the predicted geometries
 that would be used for 3D folding.
 
-Environment: env_py3.8 (requires PyTorch 1.11.0, Python 3.8)
+Environment: env_py3.8 (requires PyTorch 1.13.1 CPU, Python 3.8)
 """
 
 import os

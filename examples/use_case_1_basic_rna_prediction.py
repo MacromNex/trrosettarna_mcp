@@ -8,7 +8,7 @@ This script demonstrates the complete trRosettaRNA workflow:
 
 The script uses SPOT-RNA for automatic secondary structure prediction if not provided.
 
-Environment: env_py3.8 (requires PyTorch 1.11.0, Python 3.8)
+Environment: env_py3.8 (requires PyTorch 1.13.1 CPU, Python 3.8)
 """
 
 import tempfile
