@@ -180,9 +180,11 @@ claude mcp add trRosettaRNA_v1_1 -- $(pwd)/env/bin/python $(pwd)/src/server.py
 claude mcp list
 ```
 
-### Option 3: Configure in settings.json
+### Option 3: Configure via project `.mcp.json`
 
-Add to `~/.claude/settings.json`:
+Claude Code does not read `mcpServers` from `~/.claude/settings.json`. Add the
+entry to `.mcp.json` at the repository root, then approve the server once in
+Claude Code:
 
 ```json
 {
