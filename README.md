@@ -167,6 +167,9 @@ python scripts/rna_setup_verification.py \
 fastmcp install claude-code src/server.py --name trRosettaRNA_v1_1
 ```
 
+> `fastmcp install` requires `uv`. If `uv` is unavailable, use Option 2
+> (`claude mcp add`) with the project environment.
+
 ### Option 2: Manual Installation for Claude Code
 
 ```bash
