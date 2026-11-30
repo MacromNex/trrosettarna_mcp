@@ -1,0 +1,34 @@
+{
+  "mcp_name": "trrosettarna_mcp",
+  "image": "trrosettarna_mcp:latest",
+  "image_size": "2.64GB",
+  "gpu": false,
+  "docker_args": [],
+  "docker_volumes": [],
+  "weights_baked": [
+    "trRosettaRNA_v1.1.zip (Yang Lab) -> examples/params/model_1/models/model_1.pth.tar (sha256 c9412538...)",
+    "examples/params/SPOT-RNA-models (shipped in the same zip, unused by the scripts)"
+  ],
+  "smoke_test": {
+    "initialize": "pass",
+    "tools_list": 13,
+    "sync_call": {
+      "tool": "verify_rna_setup",
+      "result": "pass",
+      "evidence": "{\"Environment Setup\": true, \"Imports\": true, \"Demo Data Files\": true, \"Model Files\": true, \"Basic Functionality\": true}; scripts/rna_geometry_prediction.py in the image on seq.a3m: 'Contact map shape: (49, 49) ... Significant contacts (>0.5): 218/1176 (18.5%)'"
+    },
+    "async_job": {
+      "tool": "submit_rna_geometry_prediction",
+      "result": "pass"
+    }
+  },
+  "known_issues": [
+    "src/server.py:162 predict_rna_geometry and :204 predict_rna_with_msa return the raw prediction dict containing numpy arrays -> 'Unable to serialize unknown type: <class numpy.ndarray>' (the model itself runs; the npz output is written when output_file is given). Pre-existing tool bug.",
+    "Local env/ (server env) has no torch, so sync tools that import the scripts in-process cannot work locally; the image uses one Python 3.10 env with CPU torch 2.4.1 for both server and jobs, and /app/env_py3.8 is a symlink to /app/env so the job manager's 'mamba run -p /app/env_py3.8 python' works.",
+    "Scripts print progress to stdout from inside the server process (non-JSON stdout lines; tolerated by MCP clients).",
+    "trRosettaRNA v1.1 is a non-versioned zip from yanglab.qd.sdu.edu.cn (no git repo/commit); build verifies the model checkpoint sha256. The upstream zip differs from the local repo/ copy only in folding/utils_ros.py and README (PyRosetta folding, unused).",
+    "Scripts default to --gpu -1 and no tool exposes a GPU option, so the image is CPU-only.",
+    "Job outputs default to /app/jobs/<id>/ inside the container and are lost with --rm unless an output path under the mounted directory is given."
+  ],
+  "status": "success"
+}
